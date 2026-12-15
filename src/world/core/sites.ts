@@ -26,8 +26,8 @@ export const SPACING_GAP = 4
 /** Owner addition: the figure on the summit clearing (terrain PEAK), facing the default camera at the +x,+z corner. */
 export const GIRL_SITE: Site = site(-18.25, -17, -17.25, -16, 3)
 
-/** Owner addition: a message in a bottle on the east beach, clear of zones, props, walkers and the tech-stack logos. */
-export const BOTTLE_SITE: Site = site(37, 6.5, 0, 0, 1)
+/** Owner addition: a message in a bottle on the south beach, clear of zones, props and walkers; the logos that stood near it were taken off the beach. */
+export const BOTTLE_SITE: Site = site(6.5, 29, 0, 0, 1)
 
 export const SLAB = { size: 120, waterDepth: 5, soilDepth: 4 } as const
 
@@ -55,7 +55,7 @@ export const FERRY_ROUTE: readonly Vec2[] = [[-15, 34], [-28, 50], [-46, 50], [-
 
 export const SEA_STACKS: readonly Vec2[] = [[-48, -30], [49, 6], [8, -50], [-50, 22], [36, 44]]
 
-/** 13 literals placed by scripts/place-shells.mjs on the stub coastline, in coast order. */
+/** 12 literals placed by scripts/place-shells.mjs on the stub coastline, in coast order. */
 export const SHELLS: readonly { id: ShellId; x: number; z: number }[] = [
   { id: 'python', x: -37.38, z: -30.52 },
   { id: 'typescript', x: -20.75, z: -36.75 },
@@ -66,7 +66,6 @@ export const SHELLS: readonly { id: ShellId; x: number; z: number }[] = [
   { id: 'react', x: 39.52, z: -6.31 },
   { id: 'nextjs', x: 40.72, z: 0.77 },
   { id: 'threejs', x: 32.93, z: 14.02 },
-  { id: 'postgresql', x: 12.85, z: 28.56 },
   { id: 'git', x: -0.21, z: 30.75 },
   { id: 'githubactions', x: -27.99, z: 18.95 },
   { id: 'blender', x: -34.68, z: 10.53 },

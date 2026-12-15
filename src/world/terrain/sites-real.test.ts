@@ -15,7 +15,7 @@ test('every site sits in its shoreline band on the real ground', () => {
   }
 })
 
-test('13 shells on the sand band of the real ground, outside the cove and every zone', () => {
+test('12 shells on the sand band of the real ground, outside the cove and every zone', () => {
   SHELLS.forEach((s) => {
     const d = ground.shoreDistance(s.x, s.z)
     assert.ok(d >= 1.8 && d <= 3.5, `${s.id} d=${d.toFixed(2)}`)

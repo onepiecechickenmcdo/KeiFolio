@@ -25,4 +25,4 @@ export const ORDER: StructureId[] = ['ferry', 'lifeguard', 'stall', 'weather', '
 export const SCENE_ARIA =
   'A 3D beach island. Five buildings stand for five projects: a ferry pier, a lifeguard tower, a market stall, a weather station and a first-aid hut under construction.'
 
-export const SHELL_GROUP_ARIA = 'Seashells, 13 tools'
+export const SHELL_GROUP_ARIA = 'Seashells, 12 tools'

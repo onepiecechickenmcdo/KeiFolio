@@ -78,8 +78,8 @@ export function zoneClearance(x: number, z: number): number {
   return m
 }
 
-// The pytest logo left the beach; its spot stays clear so the scenery keeps the layout it was tuned with.
-const KEEP_CLEAR = [...SHELLS, { x: 6.41, z: 30.03 }]
+// The pytest and PostgreSQL logos left the beach; their spots stay clear so the scenery keeps the layout it was tuned with.
+const KEEP_CLEAR = [...SHELLS, { x: 6.41, z: 30.03 }, { x: 12.85, z: 28.56 }]
 
 function shellClearance(x: number, z: number): number {
   let m = Infinity

@@ -5,7 +5,7 @@ export type StructureId = 'ferry' | 'lifeguard' | 'stall' | 'weather' | 'firstai
 /** Coast order (see content/shells.ts). */
 export type ShellId =
   | 'python' | 'typescript' | 'dotnet' | 'dart' | 'flutter' | 'fastapi' | 'react'
-  | 'nextjs' | 'threejs' | 'postgresql' | 'git' | 'githubactions' | 'blender'
+  | 'nextjs' | 'threejs' | 'git' | 'githubactions' | 'blender'
 export type TargetId = StructureId | FigureId | `shell:${ShellId}`
 /** Values accepted by ?solo= */
 export type SoloId = StructureId | 'shells' | 'girl'

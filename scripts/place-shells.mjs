@@ -1,9 +1,9 @@
-// Places the 13 shells on the stub coastline (PLAN section 2 item 13) and prints the literals for core/sites.ts.
+// Places the 12 shells on the stub coastline (PLAN section 2 item 13) and prints the literals for core/sites.ts.
 // Run: node scripts/place-shells.mjs
 import { COAST_CENTER, coastRadius, stubShoreDistance } from '../src/world/core/ground-stub.ts'
 import { SITES } from '../src/world/core/sites.ts'
 
-const IDS = ['python', 'typescript', 'dotnet', 'dart', 'flutter', 'fastapi', 'react', 'nextjs', 'threejs', 'postgresql', 'git', 'githubactions', 'blender']
+const IDS = ['python', 'typescript', 'dotnet', 'dart', 'flutter', 'fastapi', 'react', 'nextjs', 'threejs', 'git', 'githubactions', 'blender']
 const MIN_APART = 6.5
 const ZONE_GAP = 3.5
 const D_MIN = 1.8

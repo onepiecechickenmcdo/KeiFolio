@@ -10,10 +10,10 @@ import { buildShells } from './shells.ts'
 
 interface Stat { id: string; tris: number; length: number; thickness: number }
 
-test('shells: 13 logo tokens, 0.7-1.0 m, 6-10 cm thick, under 15k tris, 1 draw call', () => {
+test('shells: 12 logo tokens, 0.7-1.0 m, 6-10 cm thick, under 15k tris, 1 draw call', () => {
   const sh = buildShells(stubCtx('solo'))
   const stats = sh.root.userData.shells as Stat[]
-  assert.equal(stats.length, 13)
+  assert.equal(stats.length, 12)
   let tris = 0
   for (const s of stats) {
     tris += s.tris
