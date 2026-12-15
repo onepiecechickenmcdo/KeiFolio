@@ -78,9 +78,12 @@ export function zoneClearance(x: number, z: number): number {
   return m
 }
 
+// The pytest logo left the beach; its spot stays clear so the scenery keeps the layout it was tuned with.
+const KEEP_CLEAR = [...SHELLS, { x: 6.41, z: 30.03 }]
+
 function shellClearance(x: number, z: number): number {
   let m = Infinity
-  for (const s of SHELLS) m = Math.min(m, Math.hypot(x - s.x, z - s.z))
+  for (const s of KEEP_CLEAR) m = Math.min(m, Math.hypot(x - s.x, z - s.z))
   return m
 }
 

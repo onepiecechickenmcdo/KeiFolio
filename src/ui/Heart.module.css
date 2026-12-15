@@ -1,6 +1,9 @@
 /* island theme: hairline pill on the pale ground, ink outline heart, the flag red when liked; no shadows */
 .heart {
   display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -15,7 +18,17 @@
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+.note {
+  max-width: 120px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+.heart:hover .note {
+  color: var(--ink);
+}
 .pill {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 7px;

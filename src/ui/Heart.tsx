@@ -99,6 +99,9 @@ export default function Heart() {
           </span>
         )}
       </span>
+      <span className={styles.note} aria-hidden="true">
+        {liked ? 'Thank you for the heart!' : 'Leave a heart if you liked it here'}
+      </span>
     </button>
   )
 }

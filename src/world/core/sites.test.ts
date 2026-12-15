@@ -41,9 +41,9 @@ test('every site sits in its shoreline band on the stub ground', () => {
   }
 })
 
-test('14 shells on the sand band, >= 6 m apart, >= 3 m outside every zone, outside the cove sector', () => {
-  assert.equal(SHELLS.length, 14)
-  assert.equal(new Set(SHELLS.map((s) => s.id)).size, 14)
+test('13 shells on the sand band, >= 6 m apart, >= 3 m outside every zone, outside the cove sector', () => {
+  assert.equal(SHELLS.length, 13)
+  assert.equal(new Set(SHELLS.map((s) => s.id)).size, 13)
   let lastTheta = -Infinity
   SHELLS.forEach((s, i) => {
     const d = ground.shoreDistance(s.x, s.z)

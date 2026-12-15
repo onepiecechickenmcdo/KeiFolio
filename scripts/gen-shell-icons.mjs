@@ -16,7 +16,6 @@ const SHELLS = [
   ['nextjs', 'NEXT.JS', 'nextdotjs'],
   ['threejs', 'THREE.JS', 'threedotjs'],
   ['postgresql', 'POSTGRESQL', 'postgresql'],
-  ['pytest', 'PYTEST', 'pytest'],
   ['git', 'GIT', 'git'],
   ['githubactions', 'GITHUB ACTIONS', 'githubactions'],
   ['blender', 'BLENDER', 'blender'],

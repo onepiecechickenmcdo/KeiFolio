@@ -55,7 +55,7 @@ export const FERRY_ROUTE: readonly Vec2[] = [[-15, 34], [-28, 50], [-46, 50], [-
 
 export const SEA_STACKS: readonly Vec2[] = [[-48, -30], [49, 6], [8, -50], [-50, 22], [36, 44]]
 
-/** 14 literals placed by scripts/place-shells.mjs on the stub coastline, in coast order. */
+/** 13 literals placed by scripts/place-shells.mjs on the stub coastline, in coast order. */
 export const SHELLS: readonly { id: ShellId; x: number; z: number }[] = [
   { id: 'python', x: -37.38, z: -30.52 },
   { id: 'typescript', x: -20.75, z: -36.75 },
@@ -67,7 +67,6 @@ export const SHELLS: readonly { id: ShellId; x: number; z: number }[] = [
   { id: 'nextjs', x: 40.72, z: 0.77 },
   { id: 'threejs', x: 32.93, z: 14.02 },
   { id: 'postgresql', x: 12.85, z: 28.56 },
-  { id: 'pytest', x: 6.41, z: 30.03 },
   { id: 'git', x: -0.21, z: 30.75 },
   { id: 'githubactions', x: -27.99, z: 18.95 },
   { id: 'blender', x: -34.68, z: 10.53 },
