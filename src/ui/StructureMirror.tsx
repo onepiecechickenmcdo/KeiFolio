@@ -90,6 +90,17 @@ export default function StructureMirror() {
     }
   }, [place, solo, failed, host])
 
+  // Focus comes back to a building's button after its panel closes; once the mouse moves, let it go so only the
+  // building under the pointer is lit, not that one too.
+  useEffect(() => {
+    const drop = () => {
+      const el = document.activeElement
+      if (el instanceof HTMLElement && el.dataset.mirror) el.blur()
+    }
+    window.addEventListener('pointermove', drop, { passive: true })
+    return () => window.removeEventListener('pointermove', drop)
+  }, [])
+
   const shellId = hover && hover.startsWith('shell:') ? hover.slice(6) : null
   const label = SHELL_TOOLS.find((t) => t.id === shellId)?.label
   if (label && label !== tagLabel) setTagLabel(label) // keeps the text while the tag fades out

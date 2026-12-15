@@ -77,8 +77,14 @@ export function buildGirl(ctx: WorldCtx, site: Site): FigureHandle {
     box('sneakers', 'shoe', 0.11, 0.08, 0.21, s * 0.085, 0.045, 0.035)
     box('sneaker soles', 'concrete', 0.114, 0.026, 0.214, s * 0.085, 0.015, 0.035, true)
     box('laces', 'concrete', 0.06, 0.012, 0.08, s * 0.085, 0.09, 0.075, true)
-    cyl('baggy jeans', 'denim', 0.085, 0.1, 0.62, s * 0.085, 0.4, 0, 9)
-    box('worn fade', 'cabinShade', 0.07, 0.3, 0.01, s * 0.085, 0.45, 0.088, true)
+    // one surface: the leg is cut into thigh, knee and shin, and the knee's front arc is the worn, lighter denim
+    const r = (y: number) => 0.1 - ((y - 0.09) / 0.62) * 0.015 // the leg tapers from 0.1 at the hem to 0.085 at the hip
+    const leg = (key: ColorKey, y0: number, y1: number, t0 = 0, len = Math.PI * 2) =>
+      k.mesh(new THREE.CylinderGeometry(r(y1) * S, r(y0) * S, (y1 - y0) * S, 9, 1, len < 6, t0, len), key, 'baggy jeans', ...at(s * 0.085, (y0 + y1) / 2, 0))
+    leg('denim', 0.09, 0.3)
+    leg('denim', 0.6, 0.71)
+    leg('cabinShade', 0.3, 0.6, -0.65, 1.3)
+    leg('denim', 0.3, 0.6, 0.65, Math.PI * 2 - 1.3)
     cyl('stacked hems', 'denimShade', 0.101, 0.104, 0.04, s * 0.085, 0.11, 0, 9)
   }
   cyl('jeans hips', 'denim', 0.165, 0.17, 0.14, 0, 0.74, 0, 10)
