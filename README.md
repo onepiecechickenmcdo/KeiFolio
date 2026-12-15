@@ -72,7 +72,3 @@ src/
 plan/           design notes and the placement audit
 ```
 
-## Contact
-
-Download the résumé from the site, or find me on GitHub at
-[@onepiecechickenmcdo](https://github.com/onepiecechickenmcdo).
