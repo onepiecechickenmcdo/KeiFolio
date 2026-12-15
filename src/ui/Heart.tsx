@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import type React from 'react'
 import styles from './Heart.module.css'
 
 // Adapted from the owner's PulseHeart: the heart shrinks to a dot and springs back, the pill beats, the number rolls.
@@ -18,6 +19,7 @@ export default function Heart() {
   const [liked, setLiked] = useState(false)
   const [count, setCount] = useState<number | null>(null)
   const [roll, setRoll] = useState<{ from: number; up: boolean } | null>(null)
+  const [burst, setBurst] = useState(0) // bumps on each like: the heart leaps and small hearts float away
   const pill = useRef<HTMLSpanElement>(null)
   const glyph = useRef<SVGPathElement>(null)
   const raf = useRef(0)
@@ -64,6 +66,7 @@ export default function Heart() {
       setCount(Math.max(0, count + (next ? 1 : -1)))
     }
     pulse()
+    if (next) setBurst((b) => b + 1)
     fetch('/api/likes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ liked: next }) })
       .then((r) => r.json())
       .then((d: { count: number | null }) => {
@@ -83,9 +86,18 @@ export default function Heart() {
       onClick={toggle}
     >
       <span ref={pill} className={styles.pill}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+        <svg key={burst} viewBox="0 0 24 24" aria-hidden="true" className={burst ? styles.leap : undefined}>
           <path ref={glyph} d={HEART} />
         </svg>
+        {burst > 0 && (
+          <span key={`b${burst}`} className={styles.burst} aria-hidden="true">
+            {[-2, -1, 0, 1, 2].map((i) => (
+              <svg key={i} viewBox="0 0 24 24" style={{ '--dx': `${i * 13}px`, '--r': `${i * 16}deg`, animationDelay: `${(i + 2) * 60}ms` } as React.CSSProperties}>
+                <path d={HEART} />
+              </svg>
+            ))}
+          </span>
+        )}
         {count !== null && (
           <span className={styles.count} aria-hidden="true">
             {roll ? (
