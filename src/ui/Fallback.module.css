@@ -1,0 +1,38 @@
+.list {
+  position: fixed;
+  z-index: 2;
+  top: 96px;
+  right: 32px;
+  width: 380px;
+  max-height: calc(100vh - 168px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 24px;
+  background: var(--ground);
+  border: 1px solid var(--line);
+}
+.line {
+  margin: 0 0 20px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--label);
+}
+.item + .item {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.item h2 {
+  font-size: 28px;
+  margin: 8px 0 10px;
+}
+@media (max-width: 1099px), (max-height: 599px) {
+  .list {
+    top: 64px;
+    right: 0;
+    left: 0;
+    width: auto;
+    max-height: calc(100vh - 64px);
+    border-width: 1px 0 0;
+  }
+}
