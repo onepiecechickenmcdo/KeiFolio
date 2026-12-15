@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { SITES, STREAM, SUMMIT2 } from '../core/sites.ts'
-import { createGround, mountainRaw, padWeightAt } from './heightfield.ts'
+import { createGround, mountainRaw, padWeightAt, PEAK } from './heightfield.ts'
 
 const ground = createGround()
 function lcg(seed: number): () => number {
@@ -85,4 +85,12 @@ test('the stream only runs downhill from spring to shore', () => {
     assert.ok(h < prev, `vertex ${i}`)
     prev = h
   }
+})
+
+test('the summit is flat within 3 cm out to 2.4 m so the girl, flag and cairn stand on it', () => {
+  for (let a = 0; a < 360; a += 15)
+    for (let r = 0; r <= 2.4; r += 0.3) {
+      const y = ground.heightAt(PEAK.x + r * Math.cos((a * Math.PI) / 180), PEAK.z + r * Math.sin((a * Math.PI) / 180))
+      assert.ok(Math.abs(y - PEAK.y) <= 0.03, `y ${y} at r ${r}`)
+    }
 })

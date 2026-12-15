@@ -69,11 +69,11 @@ export function buildFurniture(ctx: WorldCtx): EnvironmentHandle {
 
   k.as('prop')
   // 4 lamps (regular spacing along the main path, one on the spur), 3 benches facing the sea, 2 bins beside benches, 1 tap, 2 direction posts
-  const lamps = [place(main, 15, 1.7), place(main, 34, 1.7), place(main, 40, 1.7), place(spur, 10, -1.7)]
+  const lamps = [place(main, 15, 1.7), place(main, 34, 1.7), place(main, 40, 1.7)]
   lamps.forEach((p, i) => { lampPost(k, `path lamp ${i + 1}`, p.x, p.y, p.z, 2.4, p.yaw); counts.lamps++ })
   const benches = [place(main, 15, -2.0), place(main, 38, -2.0), place(spur, 15, -2.0)]
   benches.forEach((p, i) => { bench(k, `path bench ${i + 1}`, p.x, p.y, p.z, seaward(p.x, p.z)); counts.benches++ })
-  const bins = [place(main, 16.8, -2.0), place(main, 39.8, -2.0)]
+  const bins = [place(main, 16.8, -2.0)]
   bins.forEach((p, i) => { bin(k, `path bin ${i + 1}`, p.x, p.y, p.z); counts.bins++ })
   const tap = place(main, 36, 1.8)
   k.push('drinking tap', tap.x, tap.y, tap.z, tap.yaw)

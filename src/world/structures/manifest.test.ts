@@ -33,12 +33,13 @@ export function stubCtx(mode: 'world' | 'solo' = 'solo'): WorldCtx {
   }
 }
 
+// owner change: small props cut about a quarter, so the prop floors are lower than PLAN.md's
 const FLOORS: Record<StructureId, { parts: number; props: number }> = {
-  ferry: { parts: 40, props: 30 },
-  lifeguard: { parts: 26, props: 28 },
-  stall: { parts: 28, props: 26 },
-  weather: { parts: 25, props: 19 },
-  firstaid: { parts: 26, props: 25 },
+  ferry: { parts: 40, props: 24 },
+  lifeguard: { parts: 26, props: 22 },
+  stall: { parts: 28, props: 18 },
+  weather: { parts: 25, props: 14 },
+  firstaid: { parts: 26, props: 20 },
 }
 
 function build(id: StructureId) {

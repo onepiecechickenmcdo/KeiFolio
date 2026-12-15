@@ -73,29 +73,42 @@ export function bin(k: Kit, name: string, x: number, y: number, z: number, key: 
   k.end()
 }
 
+/** Parked bike facing +x: two wheels in the same vertical plane (xy), a diamond frame between them, saddle, bars, optional front basket. */
 export function bicycle(k: Kit, name: string, x: number, y: number, z: number, ry = 0, basket = false): void {
   k.push(name, x, y, z, ry)
+  const R = 0.32
+  const HY = 0.35 // hub height
   const wheel = (px: number): void => {
-    k.ring('', 'ink', 0.33, 0.03, px, 0.36, 0, 0, TAU, { rot: [0, Math.PI / 2, 0], thin: true })
-    k.cyl('', 'metal', 0.04, 0.04, 0.1, px, 0.31, 0, 6, { rot: [0, 0, Math.PI / 2] })
+    k.ring('', 'ink', R, 0.03, px, HY, 0, 0, TAU, { thin: true })
+    k.cyl('', 'metal', 0.04, 0.04, 0.1, px, HY - 0.05, 0, 6, { rot: [Math.PI / 2, 0, 0] })
     for (let i = 0; i < 3; i++) {
-      const c = Math.cos((i * Math.PI) / 3) * 0.31
-      const sn = Math.sin((i * Math.PI) / 3) * 0.31
-      k.beam('', 'metal', [px, 0.36 + c, sn], [px, 0.36 - c, -sn], 0.012)
+      const c = Math.cos((i * Math.PI) / 3) * (R - 0.02)
+      const sn = Math.sin((i * Math.PI) / 3) * (R - 0.02)
+      k.beam('', 'metal', [px + c, HY + sn, 0], [px - c, HY - sn, 0], 0.012)
     }
   }
   wheel(-0.5)
   wheel(0.5)
-  k.beam('', 'red', [-0.5, 0.36, 0], [-0.1, 0.4, 0], 0.045)
-  k.beam('', 'red', [-0.1, 0.4, 0], [0.12, 0.78, 0], 0.045)
-  k.beam('', 'red', [-0.5, 0.36, 0], [0.12, 0.78, 0], 0.04)
-  k.beam('', 'red', [0.12, 0.78, 0], [0.45, 0.82, 0], 0.045)
-  k.beam('', 'red', [0.5, 0.36, 0], [0.45, 0.82, 0], 0.04)
-  k.box('', 'ink', 0.22, 0.05, 0.1, 0.1, 0.8, 0)
-  k.beam('', 'metal', [0.45, 0.82, -0.22], [0.45, 0.82, 0.22], 0.03)
-  k.box('', 'ink', 0.05, 0.05, 0.1, 0.45, 0.8, 0.26)
-  k.box('', 'ink', 0.05, 0.05, 0.1, 0.45, 0.8, -0.26)
-  if (basket) k.box('', 'woodLight', 0.28, 0.2, 0.32, 0.62, 0.72, 0)
+  const BB: V3 = [-0.05, 0.3, 0] // bottom bracket
+  const ST: V3 = [-0.2, 0.82, 0] // seat tube top
+  const HT: V3 = [0.38, 0.84, 0] // head tube top
+  const HB: V3 = [0.4, 0.6, 0] // head tube bottom
+  k.beam('', 'red', BB, ST, 0.045) // seat tube
+  k.beam('', 'red', ST, HT, 0.045) // top tube
+  k.beam('', 'red', BB, HB, 0.05) // down tube
+  k.beam('', 'red', HB, HT, 0.05) // head tube
+  k.beam('', 'red', ST, [-0.5, HY, 0], 0.035) // seat stay
+  k.beam('', 'red', BB, [-0.5, HY, 0], 0.035) // chain stay
+  k.beam('', 'metal', HB, [0.5, HY, 0], 0.035) // fork
+  k.beam('', 'metal', [BB[0] - 0.12, BB[1] - 0.04, 0.1], [BB[0] + 0.12, BB[1] + 0.04, 0.1], 0.025) // pedal crank
+  k.box('', 'ink', 0.24, 0.05, 0.12, ST[0] + 0.02, ST[1] + 0.02, 0) // saddle
+  k.beam('', 'metal', [0.38, 0.84, -0.22], [0.38, 0.84, 0.22], 0.03) // handlebars
+  k.box('', 'ink', 0.05, 0.05, 0.1, 0.38, 0.82, 0.25)
+  k.box('', 'ink', 0.05, 0.05, 0.1, 0.38, 0.82, -0.25)
+  if (basket) {
+    k.box('', 'woodLight', 0.28, 0.2, 0.34, 0.62, 0.72, 0) // front basket on the bars
+    k.beam('', 'metal', [0.4, 0.8, 0], [0.5, 0.78, 0], 0.02)
+  }
   k.end()
 }
 

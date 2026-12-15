@@ -68,7 +68,7 @@ test('the summit figure opens with figure set (target and shell null), and an ex
   const hi = ins.fgView()!
   assert.ok(hi.el <= (85 * Math.PI) / 180 && hi.el > (75 * Math.PI) / 180, `pitch ${hi.el}`)
   for (let i = 0; i < 120; i++) ins.drag(400, -900)
-  assert.ok(ins.fgView()!.el >= (6 * Math.PI) / 180)
+  assert.ok(ins.fgView()!.el >= (6 * Math.PI) / 180 - 1e-9)
   ins.release()
   ins.close(1100)
   ins.update(2200, 0.016)

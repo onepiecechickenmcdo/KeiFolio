@@ -4,7 +4,7 @@ import type { Site, StructureHandle, StructureModule, WorldCtx } from '../core/t
 import { Change, Kit, lerp, makeHandle, smooth } from './kit.ts'
 import type { V2 } from './kit.ts'
 import { LiveMesh } from './live.ts'
-import { bin, bucket, cone, crate, gull, sack } from './props.ts'
+import { bin, cone, crate, sack } from './props.ts'
 
 const TAU = Math.PI * 2
 const MX = -3.4 // crane mast
@@ -209,7 +209,6 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.box('', 'mustard', 0.45, 0.14, 0.3, REACH, 0.0, 0)
   k.box('', 'metal', 0.2, 0.08, 0.2, REACH, -0.1, 0)
   k.end()
-  gull(k.as('prop'), 'gull on jib tip', JL - 0.1, 0.25, 0.0, 0.5)
   k.as('part')
   k.end() // slew
 
@@ -328,7 +327,7 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.beam('', 'metal', [0.4, 0.15, 0.3], [0, 0.7, 0], 0.05)
   for (const z of [-0.32, 0.32]) k.ring('', 'ink', 0.15, 0.04, 0.0, 0.17, z, 0, TAU)
   k.end()
-  for (const [i, p] of ([[3.5, 0.5], [3.9, 1.3]] as V2[]).entries()) {
+  for (const [i, p] of ([[3.5, 0.5]] as V2[]).entries()) {
     k.push(`sand pile ${i + 1}`, p[0], 0, p[1])
     k.cone('', 'sand', 0.55 - i * 0.1, 0.55 - i * 0.1, 0, 0, 0, 8)
     k.cone('', 'sandWet', 0.2, 0.2, 0.15, 0, 0.1, 6)
@@ -338,7 +337,7 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.cone('', 'rock', 0.6, 0.5, 0, 0, 0, 7)
   for (let i = 0; i < 6; i++) k.ball('', i % 2 ? 'rockLight' : 'rockDark', 0.06, Math.cos(i * 1.1) * 0.5, 0.03, Math.sin(i * 1.1) * 0.5, 0)
   k.end()
-  k.push('timber stack', -3.7, 0, -1.0, 0.1)
+  k.push('timber stack', -3.7, 0.06, -1.0, 0.1)
   for (const [x, y, z] of [[0, 0, -0.25], [0, 0, 0], [0, 0, 0.25], [0, 0.12, -0.12], [0, 0.12, 0.12], [0, 0.24, 0], [0, 0.0, -0.5], [0, 0.12, 0.38]] as number[][]) k.box('', (x + y + z) % 0.2 > 0.1 ? 'wood' : 'woodLight', 2.0, 0.1, 0.22, x, y, z)
   for (const x of [-0.7, 0.7]) k.box('', 'trunk', 0.1, 0.06, 1.4, x, -0.06, 0)
   k.end()
@@ -346,20 +345,15 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.box('', 'woodLight', 1.1, 0.14, 0.9, 0, 0, 0)
   for (let l = 0; l < 3; l++) for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) k.box('', 'red', 0.24, 0.07, 0.1, -0.4 + i * 0.27, 0.14 + l * 0.08, -0.15 + j * 0.3 + (l % 2) * 0.05)
   k.end()
-  for (const [i, p] of ([[-1.5, 4.3], [1.4, 4.3], [-0.1, 4.3], [2.9, 3.4]] as V2[]).entries()) cone(k, `traffic cone ${i + 1}`, p[0], 0, p[1])
+  for (const [i, p] of ([[-1.5, 4.3], [1.4, 4.3]] as V2[]).entries()) cone(k, `traffic cone ${i + 1}`, p[0], 0, p[1])
   k.push('tool box 1', 2.4, 2.05, 0.4)
   k.box('', 'red', 0.5, 0.2, 0.25, 0, 0, 0)
   k.box('', 'metal', 0.3, 0.03, 0.03, 0, 0.24, 0)
-  k.end()
-  k.push('tool box 2', 0.4, 0, 3.7, 0.4)
-  k.box('', 'mustard', 0.55, 0.22, 0.28, 0, 0, 0)
-  k.box('', 'metal', 0.3, 0.03, 0.03, 0, 0.26, 0)
   k.end()
   k.push('ground ladder', -0.5, 0, -2.4)
   for (const x of [-0.22, 0.22]) k.beam('', 'woodLight', [x, 0, -0.7], [x, 2.2, -0.05], 0.06)
   for (let i = 0; i < 7; i++) k.beam('', 'woodLight', [-0.22, 0.25 + i * 0.3, -0.65 + i * 0.09], [0.22, 0.25 + i * 0.3, -0.65 + i * 0.09], 0.04)
   k.end()
-  bucket(k, 'site bucket', -1.7, 0, 2.2, 'mustard')
   k.push('work lamp tripod', -2.5, 0, 1.9, 0.4)
   for (let i = 0; i < 3; i++) k.beam('', 'metal', [0, 1.5, 0], [Math.cos((i * TAU) / 3) * 0.45, 0, Math.sin((i * TAU) / 3) * 0.45], 0.04)
   k.box('', 'ink', 0.3, 0.3, 0.14, 0, 1.5, 0)
@@ -386,7 +380,6 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.box('', 'red', 0.34, 0.1, 0.04, 0, 1.02, 0.01, { rot: [-0.12, 0, 0] })
   k.end()
   sack(k, 'cement sack 1', 2.9, 0, -0.6, 0.3, 'cabinShade')
-  sack(k, 'cement sack 2', 3.4, 0, -1.2, -0.4, 'cabinShade')
   crate(k, 'site crate', -4.0, 0, 0.9, 0.3)
   hat(k, k.person('builder on a break', { pose: 'sit', shirt: 'mustard', skin: 'skinB' }, -4.0, 0.6 - 0.37, 0.9, 1.2), 'mustard')
   k.person('passer-by reading the sign', { pose: 'stand', shirt: 'teal', skin: 'skinA' }, 1.6, 0, 5.9, Math.PI - 0.4)

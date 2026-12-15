@@ -80,7 +80,7 @@ function cyl(s: Soup, x: number, y: number, z: number, r: number, h: number, key
   }
 }
 
-/** Everything static: trees, flowers, hedges, driftwood, tide pools, beach scenes. Returns parts for one merged mesh. */
+/** Everything static: trees, flowers, driftwood, tide pools, beach scenes. Returns parts for one merged mesh. */
 export function addStaticLife(parts: Parts, ctx: WorldCtx, ground: Ground, plan: Plan): void {
   const rot = (g: THREE.BufferGeometry, x: number, y: number, z: number, yaw: number) => g.rotateY(yaw).translate(x, y, z)
   // canopy trees (talisay, narra): a straight trunk, a few big limbs and a wide flat-topped crown
@@ -162,19 +162,6 @@ export function addStaticLife(parts: Parts, ctx: WorldCtx, ground: Ground, plan:
     })
     parts.add(s.build())
   }
-  // hedges: blocks with a lighter top
-  plan.hedges.forEach((hd) => {
-    const n = Math.max(3, Math.round(hd.len / 0.9))
-    for (let i = 0; i < n; i++) {
-      const u = (i + 0.5) / n - 0.5
-      const x = hd.x + Math.sin(hd.yaw) * u * hd.len
-      const z = hd.z + Math.cos(hd.yaw) * u * hd.len
-      const y = ground.heightAt(x, z)
-      const hh = 0.8 + 0.08 * hash2(i, Math.round(hd.x), 9)
-      boxPart(parts, 'bush', 0.85, hh, 0.85, x, y + hh / 2 - 0.05, z, hd.yaw)
-      boxPart(parts, 'leafLight', 0.72, 0.14, 0.72, x, y + hh - 0.02, z, hd.yaw + 0.2)
-    }
-  })
   // driftwood
   plan.driftwood.forEach((d, i) => {
     const r = 0.1 + 0.04 * hash2(i, 1, 21)

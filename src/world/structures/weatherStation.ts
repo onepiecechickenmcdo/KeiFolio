@@ -5,7 +5,7 @@ import { Change, Kit, groundAt, lerp, makeHandle, shoreAt } from './kit.ts'
 import type { V2, V3 } from './kit.ts'
 import { clothGeo, flutter } from './live.ts'
 import type { ColorKey } from '../core/palette.ts'
-import { bicycle, bucket, gull, rail } from './props.ts'
+import { bicycle, bucket, rail } from './props.ts'
 
 const TAU = Math.PI * 2
 const MX = 3.2 // mast
@@ -274,17 +274,12 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   for (const s of [-1, 1]) k.box('', 'metal', 0.06, 0.07, 0.03, s * 0.2, 0.2, 0.24)
   k.box('', 'ink', 0.2, 0.04, 0.05, 0, 0.3, 0)
   k.end()
-  k.push('equipment case 2', 3.8, 0, -1.4, -0.4)
-  k.box('', 'mustard', 0.55, 0.4, 0.4, 0, 0, 0)
-  k.box('', 'trunk', 0.57, 0.03, 0.42, 0, 0.18, 0)
-  for (const s of [-1, 1]) k.box('', 'metal', 0.06, 0.07, 0.03, s * 0.16, 0.25, 0.21)
-  k.end()
   k.push('toolbox', -2.4, 0, 1.2, 0.5)
   k.box('', 'red', 0.55, 0.22, 0.25, 0, 0, 0)
   k.box('', 'red', 0.57, 0.04, 0.27, 0, 0.22, 0)
   k.beam('', 'metal', [-0.15, 0.26, 0], [0.15, 0.26, 0], 0.03)
   k.end()
-  bicycle(k, 'bicycle', -6.2, 0, -3.3, 2.3)
+  bicycle(k, 'bicycle', -6.2, 0, -3.3, Math.PI / 2)
   k.push('dune bench', 2.0, 0, 2.0, 0.8)
   for (let i = 0; i < 3; i++) k.box('', 'woodLight', 1.7, 0.05, 0.14, 0, 0.44, -0.18 + i * 0.18)
   for (let i = 0; i < 2; i++) k.box('', 'woodLight', 1.7, 0.1, 0.03, 0, 0.64 + i * 0.14, -0.26, { rot: [-0.18, 0, 0] })
@@ -295,7 +290,7 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.end()
   k.person('bench couple 1', { pose: 'sit', shirt: 'red', skin: 'skinA' }, 2.27, 0.46 - 0.37, 1.65, 0.8)
   k.person('bench couple 2', { pose: 'sit', shirt: 'teal', skin: 'skinC' }, 1.65, 0.46 - 0.37, 2.3, 0.8)
-  for (const [i, s] of ([[-5.6, -5.0, -6.0, -3.1], [5.3, -4.8, 7.2, -2.4], [4.2, -2.4, 2.9, 0.0]] as number[][]).entries()) {
+  for (const [i, s] of ([[-5.6, -5.0, -6.0, -3.1], [5.3, -4.8, 7.2, -2.4]] as number[][]).entries()) {
     const [ax, az, bx, bz] = s
     k.push(`bamboo fence ${i + 1}`)
     const n = Math.round(Math.hypot(bx - ax, bz - az) / 0.75)
@@ -309,7 +304,7 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
     k.beam('', 'metal', [ax, 0.25, az], [bx, 0.25, bz], 0.02)
     k.end()
   }
-  for (const [i, p] of ([[-6.6, 2.6], [-6.2, -0.2]] as V2[]).entries()) {
+  for (const [i, p] of ([[-6.6, 2.6]] as V2[]).entries()) {
     k.push(`flowering shrub ${i + 1}`, p[0], 0, p[1])
     k.ball('', 'bush', 0.5, 0, 0.4, 0, 1, { scale: [1.2, 0.8, 1.1] })
     k.ball('', 'leafLight', 0.35, 0.3, 0.55, 0.2, 1)
@@ -322,14 +317,10 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.ball('', 'trunk', 0.1, 0.5, 0.25, 0.1, 0, { scale: [1, 1, 0.6] })
   k.beam('', 'woodLight', [-0.2, 0.2, 0.0], [-0.5, 0.6, 0.15], 0.05)
   k.end()
-  gull(k, 'gull on mast brace', MX + 0.15, 1.02, MZ - 0.1, 0.4)
   bucket(k, 'bucket with measuring stick', 3.7, 0, 0.6, 'sea')
   k.push('measuring stick', 3.75, 0.1, 0.6)
   k.beam('', 'canvasWhite', [0, 0, 0], [0.05, 0.9, 0.02], 0.04)
   for (let i = 0; i < 6; i++) k.box('', 'red', 0.045, 0.02, 0.045, 0.01 + i * 0.008, i * 0.15, 0.0)
-  k.end()
-  k.push('spare tide marker', 0.2, 0, 4.0, 0.8)
-  for (let i = 0; i < 4; i++) k.box('', i % 2 ? 'red' : 'canvasWhite', 0.15, 0.15, 0.4, 0, 0.0, -0.8 + i * 0.4)
   k.end()
 
   // solo only: a strip of sea under the tide pole

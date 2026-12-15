@@ -25,7 +25,8 @@ Rule: every prop has a one-line reason for its exact spot, and is something you 
 | Boat lanes | Each boat in its own lane, 4 m or more hull to hull, clear of the ferry route, pier, swim lane, rocks and stacks | Boats never cross | new test | Real behaviour. Kept |
 | Driftwood (5) | 2.6 to 3.8 m inland of the waterline | High-tide strandline | kept | Real. Kept |
 | Cairns (5) | Beside the spur path | Mark the climb route | kept | Trail cairns are real. Kept |
-| Edging stones, hedges (4) | Both sides of paths; hedges 2.3 m beside paths | Define the path edge | kept | Planted hedges beside paths are real (hibiscus or similar). Kept |
+| Edging stones | Both sides of paths, irregular spacing 1.1 to 3.5 m, offset and jitter varied | Define the path edge | kept | Spacing and offset now random, no even rows |
+| Hedge runs (removed) | Were 5-box runs beside paths, one climbed the mountain spur | none | removed | Straight identical cubes read as filler. Replaced by 4 irregular shrub clumps (3 to 5 bushes of mixed sizes) beside the paths |
 | Tide pools (3) | On a rock shelf beside a coastal outcrop at the waterline, ring of rim stones, irregular outline | Real rock pools with starfish and anemones | moved | Was a flat blue disc on open sand. Now a pool among rocks at the waterline. Changed |
 | Outcrops and stacks | On the coast, half in the water | Wave-cut rocks that ring the island | kept | Real (Philippine sea stacks and coves). Kept |
 | Mountain | Single massif with irregular ridges, gullies and spurs, cliff bands in uneven patches, no full rings | Natural volcanic hill | rebuilt | Was a terraced cone with even stripes. Changed |
@@ -34,7 +35,7 @@ Rule: every prop has a one-line reason for its exact spot, and is something you 
 | Stones (84) | Waterline, path edge, stream banks, cliff feet | Stones sit where something collects or lines them | moved | Real. Kept |
 | Coconut palms (34) | Beach and dune, lean seaward | Shoreline groves | kept | Real (niyog). Kept |
 | Palmettos (18) | Four hubs near the buildings and the lookout path | Fan-palm undergrowth | kept | Buri and anahaw palms are real. Kept |
-| Bushes (84) | Beside paths, in moist spots of the mountain foot, coast band | Hedgerow and foot undergrowth | kept | Real. Kept |
+| Bushes (84, five size classes with jitter) | Beside paths, in moist spots of the mountain foot, coast band | Hedgerow and foot undergrowth | kept | Real. Kept |
 | Canopy trees (12) | Beside the stream and in the moist gullies of the lower mountain, never on bare ridges | Wide-crowned talisay and narra | replaced | Were dark conifers, which do not grow in the Philippine lowlands. Changed to talisay and narra |
 | Banana clumps (7) | Damp ground along the stream | Real island fruit plants | new | Real. Added |
 | Bamboo stands (4) | Wet ground around the plunge pool | Real island plant | new | Real. Added |
@@ -196,3 +197,33 @@ Each row repeats a prop group from the tables above with its realism verdict and
 | Furniture | Benches, bins, lamp posts, tap, direction posts, rope rails | Fine | none |
 | Lookout | Deck, coin telescope, bench, flag | Fine | none |
 | Girl | Red check shirt, jeans, white sneakers, glasses, flag | Owner's figure, left as approved | scaled to island-person height (1.7 m) |
+
+## Detail tone-down (owner request, about 20 to 25 percent off small props)
+
+| Category | Before | After | Why this one |
+|---|---|---|---|
+| Bushes | 84 | 66 | Weakest purpose first, then clustered near-duplicates; five size classes kept |
+| Grass tufts | 433 | 340 | Densest, least noticed |
+| Dune grass | 125 | 97 | Thinner stands, still reads as dune |
+| Flowers | 150 | 117 | Fewer, still scattered in patches |
+| Pebbles | 215 | 168 | Loose pebbles thinned |
+| Stones | 69 | 55 | Cap lowered; stream-bank and shore stones stay |
+| Path edging | every 1.1 to 3.5 m | every 1.4 to 4.3 m | About 20 percent fewer |
+| Kept as is | palms 34, palmettos 18, boulders 46, tide pools, boats, people, canopy trees, bamboo, bananas | | These make it feel lived-in |
+
+Draw calls stayed at 27 and triangles dropped from 76.1k to 69.3k. No new materials, so the program count is unchanged.
+
+## Detail tone-down: small props around the structures (Builder B)
+
+Owner change: cut about 20-25 percent of the small props (people, furniture, bins, crates, sacks, cones, clutter), weakest purpose first and near-duplicates in a cluster. Identity props kept: ferry departure board, lifeguard flag, stall sign and stepping stones, wind gauge and tide pole, crane and scaffolding, the girl and her flag, boats, logos. Counts are manifest props (people included).
+
+| Structure | Before | After | Change | Removed |
+|---|---|---|---|---|
+| Ferry pier | 36 | 28 | -22% | 3 gulls, crate 4, sack 2, 2 rope coils, 1 waiting passenger |
+| Lifeguard | 35 | 26 | -26% | roof gull, 2nd lounger, flip-flops 2, sandals, beach ball, 2nd kid, cooler, swimmer and swim ring |
+| Market stall | 28 | 21 | -25% | 2 sign gulls, 2 crates, 1 rice sack, chair stack, 2nd table chair |
+| Weather station | 22 | 17 | -23% | mast gull, spare tide marker, 3rd bamboo fence, 2nd shrub, 2nd equipment case |
+| First aid / site | 31 | 24 | -23% | jib gull, 2 cones, cement sack 2, tool box 2, sand pile 2, site bucket |
+| Furniture | 12 path items | 10 | -17% | lamp 4, bin 2 (now 3 lamps, 3 benches, 1 bin, 1 tap, 2 posts) |
+
+The manifest prop floors in `manifest.test.ts` are lowered to match (24 / 22 / 18 / 14 / 20), since this overrides PLAN.md. The placement and grounding tests are unchanged and green.

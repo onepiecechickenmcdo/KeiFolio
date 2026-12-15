@@ -1,22 +1,14 @@
-import * as THREE from 'three'
 import { windAt } from '../core/clock.ts'
 import type { Site, StructureHandle, StructureModule, WorldCtx } from '../core/types.ts'
 import { Change, Kit, groundAt, lerp, makeHandle } from './kit.ts'
 import type { V2, V3 } from './kit.ts'
 import { clothGeo, flutter } from './live.ts'
-import { bin, bucket, bucketSpade, gull, rail, towel, umbrella } from './props.ts'
+import { bin, bucket, bucketSpade, rail, towel, umbrella } from './props.ts'
 
 const TAU = Math.PI * 2
 const PY = 3.2 // stilt top / platform underside
 const HY = PY + 0.2 // hut floor
 const ROOF = HY + 2.2
-
-function ball6(k: Kit, name: string, x: number, y: number, z: number, r: number): void {
-  k.push(name, x, y, z)
-  const keys = ['canvasWhite', 'red', 'sea', 'canvasWhite', 'red', 'sea'] as const
-  for (let i = 0; i < 6; i++) k.mesh(new THREE.SphereGeometry(r, 3, 4, (i * TAU) / 6, TAU / 6), keys[i], '', 0, 0, 0)
-  k.end()
-}
 
 function build(ctx: WorldCtx, site: Site): StructureHandle {
   const k = new Kit(ctx)
@@ -271,12 +263,10 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.prism('', 'red', [[0, 0], [0.12, 0.04], [0, 0.08]], 0.01, 0.2, 1.0, 0.1)
   k.end()
   k.person('kid 1', { pose: 'sit', shirt: 'red', skin: 'skinA' }, -0.5, 0.0 - 0.37 * 0.55, 4.5, -2.2, 0.55)
-  k.person('kid 2', { pose: 'stand', shirt: 'sea', skin: 'skinC' }, -1.9, 0, 3.1, 0.8, 0.55)
   bucket(k, 'kid bucket', -0.9, 0, 4.1, 'red')
   bucketSpade(k, 'kid spade', -0.2, 4.2, 0.4)
-  ball6(k, 'beach ball', 0.9, 0.2, 2.6, 0.2)
   // loungers
-  for (const [i, p] of ([[5.2, 3.6], [7.0, 3.5]] as V2[]).entries()) {
+  for (const [i, p] of ([[5.2, 3.6]] as V2[]).entries()) {
     k.push(`sun lounger ${i + 1}`, p[0], 0, p[1], -0.4 + i * 0.1)
     k.box('', 'canvasWhite', 0.62, 0.07, 1.2, 0, 0.3, 0.1)
     k.box('', 'canvasWhite', 0.62, 0.07, 0.7, 0, 0.45, -0.75, { rot: [-0.7, 0, 0] })
@@ -284,11 +274,6 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
     k.end()
   }
   // cooler, bin, shower
-  k.push('cooler box', -6.9, 0, 2.4, 0.3)
-  k.box('', 'sea', 0.7, 0.4, 0.45, 0, 0, 0)
-  k.box('', 'canvasWhite', 0.74, 0.08, 0.49, 0, 0.4, 0)
-  k.box('', 'metal', 0.2, 0.05, 0.05, 0, 0.5, 0.24)
-  k.end()
   bin(k, 'beach bin', 4.6, 0, 0.5)
   k.push('outdoor shower', -3.2, 0, -2.4)
   k.box('', 'sandWet', 1.1, 0.04, 1.1, 0, 0, 0)
@@ -298,7 +283,7 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.box('', 'teal', 0.1, 0.1, 0.06, 0, 1.0, 0.06)
   k.end()
   // footwear
-  for (const [i, p] of ([[-3.6, 3.4, 'red'], [-4.1, 2.9, 'teal'], [-5.0, 2.6, 'mustard']] as [number, number, 'red' | 'teal' | 'mustard'][]).entries()) {
+  for (const [i, p] of ([[-3.6, 3.4, 'red']] as [number, number, 'red' | 'teal' | 'mustard'][]).entries()) {
     k.push(i < 2 ? `flip-flops ${i + 1}` : 'sandals', p[0], 0, p[1], i * 0.7)
     for (const s of [-1, 1]) {
       k.plan('', p[2], [[-0.05, -0.13], [0.05, -0.13], [0.06, 0.06], [0, 0.14], [-0.06, 0.06]], 0.025, s * 0.09, 0, 0)
@@ -319,13 +304,8 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.end()
   const sw1 = k.person('swimmer 1', { pose: 'stand', shirt: 'teal', skin: 'skinA' }, -1.0, wy(-1.0, 7.3) - 1.0, 7.3, 0.3)
   const sw2 = k.person('swimmer 2', { pose: 'stand', shirt: 'red', skin: 'skinC' }, 1.5, wy(1.5, 7.5) - 1.0, 7.5, 2.8)
-  k.person('swimmer on ring', { pose: 'stand', shirt: 'mustard', skin: 'skinB' }, 2.6, wy(2.6, 7.2) - 1.0, 7.2, -0.4)
   void sw1
   void sw2
-  k.push('swim ring', 2.6, wy(2.6, 7.2), 7.2)
-  for (let q = 0; q < 4; q++) k.ring('', q % 2 ? 'canvasWhite' : 'teal', 0.5, 0.14, 0, 0.0, 0, (q * Math.PI) / 2, Math.PI / 2 - 0.02, { rot: [Math.PI / 2, 0, 0] })
-  k.end()
-  gull(k, 'gull on roof', 1.3, ROOF - 0.05, -1.4, 0.8)
 
   if (ctx.mode === 'solo') {
     k.box('', 'seaCut', 21.96, 0.3, 4.1, 0, -0.3, 8.85)

@@ -108,3 +108,32 @@
     transition: none;
   }
 }
+
+.reset {
+  position: fixed;
+  left: 32px;
+  bottom: 64px;
+  z-index: 6;
+  margin: 0;
+  padding: 4px 8px;
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--ground);
+  border: 1px solid var(--ink-soft);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.reset:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.reset kbd {
+  margin-left: 6px;
+  font: inherit;
+  border: 1px solid var(--ink-soft);
+  padding: 0 3px;
+}

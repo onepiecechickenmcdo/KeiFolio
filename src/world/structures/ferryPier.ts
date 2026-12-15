@@ -6,7 +6,7 @@ import type { Site, StructureHandle, StructureModule, WorldCtx } from '../core/t
 import { Change, Kit, lerp, makeHandle, smooth, toLocal } from './kit.ts'
 import type { V2 } from './kit.ts'
 import { clothGeo, flutter } from './live.ts'
-import { bicycle, bin, bucket, crate, gull, lampPost, ropeCoil, sack } from './props.ts'
+import { bicycle, bin, bucket, crate, lampPost, sack } from './props.ts'
 import { rail } from './props.ts'
 
 const TAU = Math.PI * 2
@@ -367,7 +367,6 @@ export function buildFerry(ctx: WorldCtx, site: Site): StructureHandle {
     ['waiting passenger 2', 0.5, 0, -2.5, 0.55, 'teal', 'skinB', 'stand'],
     ['waiting passenger 4', 3.6, 0.08, 2.55, -Math.PI / 2, 'ink', 'skinC', 'sit'],
     ['waiting passenger 5', 2.3, 0, -2.6, -0.35, 'mustard', 'skinA', 'stand'],
-    ['waiting passenger 6', 1.4, 0, -3.5, 0.1, 'canvasWhite', 'skinB', 'stand'],
   ]
   for (const [n, x, y, z, yaw, shirt, skin, pose] of waiting) {
     const p = k.person(n, { pose, shirt, skin }, x, y, z, yaw)
@@ -378,7 +377,7 @@ export function buildFerry(ctx: WorldCtx, site: Site): StructureHandle {
   k.person('ticket seller', { pose: 'stand', shirt: 'canvasWhite', skin: 'skinA' }, -3.3, 0.25, 1.9, Math.PI / 2)
   // accessories: backpack, book
   bin(k, 'pier bin', -2.0, 0, -0.5)
-  bicycle(k, 'bicycle', -4.4, 0, 3.6, 1.15, true)
+  bicycle(k, 'bicycle', -4.6, 0, 1.9, Math.PI / 2, true) // leant against the booth wall
   // luggage trolley and notice stand
   k.push('luggage trolley', 3.3, 0, -0.6, 0.5)
   k.box('', 'metal', 0.9, 0.05, 0.55, 0, 0.18, 0)
@@ -413,17 +412,13 @@ export function buildFerry(ctx: WorldCtx, site: Site): StructureHandle {
   crate(k, 'crate 1', 2.6, D, HEAD1 - 1.8, 0.1)
   crate(k, 'crate 2', 3.4, D, HEAD1 - 1.8, -0.1)
   crate(k, 'crate 3', 3.0, D + 0.6, HEAD1 - 1.8, 0.3, 0.55)
-  crate(k, 'crate 4', 2.8, D, HEAD1 - 2.7, 0.4, 0.7)
   sack(k, 'sack 1', 3.9, D, HEAD1 - 2.6, 0.4)
-  sack(k, 'sack 2', 4.1, D, HEAD1 - 1.9, -0.5)
   for (const [i, bx] of ([-4.5, 4.5] as number[]).entries()) {
     k.push(`mooring bollard ${i + 1}`, bx, D, HEAD1 - 0.3)
     k.cyl('', 'metal', 0.12, 0.15, 0.4, 0, 0, 0, 8)
     k.cyl('', 'metal', 0.18, 0.12, 0.08, 0, 0.4, 0, 8)
     k.end()
   }
-  ropeCoil(k, 'rope coil 1', 4.0, D, HEAD1 - 0.75)
-  ropeCoil(k, 'rope coil 2', -4.3, D, HEAD1 - 1.3)
   for (const [i, x] of ([-3.6, 3.6] as number[]).entries()) {
     k.push(`life ring stand ${i + 1}`, x, D, HEAD0 + 0.5)
     k.box('', 'metal', 0.3, 0.05, 0.3, 0, 0, 0)
@@ -432,9 +427,6 @@ export function buildFerry(ctx: WorldCtx, site: Site): StructureHandle {
     for (let q = 0; q < 4; q++) k.ring('', q % 2 ? 'red' : 'canvasWhite', 0.3, 0.07, 0, 1.1, 0.1, (q * Math.PI) / 2, Math.PI / 2 - 0.02)
     k.end()
   }
-  gull(k, 'gull on piling', 1.62, D + 0.33, 5, 0.6)
-  gull(k, 'gull on booth roof 1', -3.9, 2.69, 1.2, -0.4)
-  gull(k, 'gull on booth roof 2', -2.7, 2.69, 2.7, 1.9)
   k.free = false
   // dinghy under the pier
   k.push('dinghy', -2.7, seaY - 0.06, 6.3, 0.2)

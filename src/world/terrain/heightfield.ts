@@ -268,7 +268,7 @@ function heightAt(x: number, z: number): number {
     padW = Math.max(padW, w)
   }
   const peakR = Math.hypot(x - PEAK.x, z - PEAK.z)
-  if (peakR < 3.6) h = mix(h, PEAK.y, 1 - smooth(1.6, 3.6, peakR))
+  if (peakR < 6) h = mix(h, PEAK.y, 1 - smooth(2.6, 6, peakR))
   if (d > 0) {
     if (inBox(STREAM_BOX, x, z)) {
       const st = polyDist(x, z, STREAM)

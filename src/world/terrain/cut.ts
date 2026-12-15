@@ -126,7 +126,6 @@ export function buildCut(ctx: WorldCtx, cx: number, cz: number, halfX: number, h
     ...plan,
     palms: [], palmettos: [], bushes: keep(plan.bushes), trees: keep(plan.trees), bananas: keep(plan.bananas), bamboo: keep(plan.bamboo),
     tufts: keep(plan.tufts), dune: keep(plan.dune), flowers: keep(plan.flowers),
-    hedges: plan.hedges.filter((h) => inside(h.x, h.z)),
     pebbles: keep(plan.pebbles), stones: keep(plan.stones), boulders: keep(plan.boulders),
     outcrops: plan.outcrops.map(keep).filter((c) => c.length),
     stacks: plan.stacks.filter((s) => inside(s.x, s.z)).map((s) => ({ ...s, foot: keep(s.foot) })),

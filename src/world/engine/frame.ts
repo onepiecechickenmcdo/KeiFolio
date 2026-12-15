@@ -196,6 +196,15 @@ export function siteToWorld(site: { x: number; z: number; yaw: number }, y0: num
   return [site.x + p[0] * c + p[2] * s, y0 + p[1], site.z - p[0] * s + p[2] * c]
 }
 
+/** A world point in the frame of a root at rest at (site.x, y0, site.z) turned by site.yaw: the inverse of siteToWorld. */
+export function restLocal(site: { x: number; z: number; yaw: number }, y0: number, p: V3): V3 {
+  const c = Math.cos(site.yaw)
+  const s = Math.sin(site.yaw)
+  const dx = p[0] - site.x
+  const dz = p[2] - site.z
+  return [dx * c - dz * s, p[1] - y0, dx * s + dz * c]
+}
+
 /** True when terrain stands between the camera and the point: marches from the point toward the camera (m steps). */
 export function terrainOccludes(heightAt: (x: number, z: number) => number, a: V3, az: number, el: number): boolean {
   const d = basis(az, el).dir

@@ -20,7 +20,7 @@ const LOGO_K = 2.2 // an inspected logo is drawn this much bigger so it reads on
 const siteOf = (id: string): Site => (id === 'girl' ? GIRL_SITE : SITES[id as StructureId])
 import { bus } from './bus.ts'
 import type { PxRect } from './bus.ts'
-import { basis, boxCorners, DEG, extents, fitWorld, frustum, project, siteToWorld, terrainOccludes } from './frame.ts'
+import { basis, boxCorners, DEG, extents, fitWorld, frustum, project, restLocal, siteToWorld, terrainOccludes } from './frame.ts'
 import type { V3, View } from './frame.ts'
 import { createInspect, INSPECT_EL } from './inspect.ts'
 import { createOrbit, attachPointer, Z_MAX } from './orbit.ts'
@@ -400,10 +400,20 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
             disposers.push(cut.dispose)
           }
           const y = ctxRef.ground.heightAt(cx, cz)
-          // under the target's root it lifts and flies with it; a logo's cut stays flat in the world
-          scene.add(cut.root)
-          scene.updateMatrixWorld(true)
-          if (parent) parent.attach(cut.root)
+          // a structure or the girl carries its cut: the cut sits in the target root's own frame at the REST offset, worked out
+          // from the site and rest height (never from where the root happens to be: hover and inspect lift move it); a logo's cut stays in the world
+          if (parent) {
+            const site = siteOf(key)
+            const l = restLocal(site, fy.get(key) ?? 0, [cx, y, cz])
+            cut.root.position.set(l[0], l[1], l[2])
+            cut.root.rotation.set(0, -site.yaw, 0)
+            cut.root.scale.set(1, 1, 1)
+            parent.add(cut.root)
+          } else {
+            cut.root.position.set(cx, y, cz)
+            cut.root.rotation.set(0, 0, 0)
+            scene.add(cut.root)
+          }
           return [[cx - hx, y + 1, cz - hz], [cx + hx, y + 1, cz - hz], [cx - hx, y + 1, cz + hz], [cx + hx, y + 1, cz + hz], [cx - hx, y - 3, cz - hz], [cx + hx, y - 3, cz + hz]] as V3[]
         },
         cutClose: (key) => {
@@ -896,19 +906,18 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
   }
   const onWheel = (e: WheelEvent) => {
     e.preventDefault()
-    if (!inspect!.active && isTrackpad(e)) {
-      panWorld(-e.deltaX, -e.deltaY)
+    if (isTrackpad(e)) {
+      if (inspect!.active) inspect!.pan(-e.deltaX, -e.deltaY)
+      else panWorld(-e.deltaX, -e.deltaY)
       requestRender()
       return
     }
     // pixels whatever the device (lines x16, pages x600), capped so one mouse tick and a trackpad pinch feel alike
     const dy = Math.max(-100, Math.min(100, e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 600 : 1)))
     const k = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)) // ctrl = trackpad pinch
-    if (inspect!.active) inspect!.zoomBy(k)
-    else {
-      const r = canvas.getBoundingClientRect()
-      zoomWorld(k, e.clientX - r.left, e.clientY - r.top)
-    }
+    const r = canvas.getBoundingClientRect()
+    if (inspect!.active) inspect!.zoomBy(k, e.clientX - r.left, e.clientY - r.top)
+    else zoomWorld(k, e.clientX - r.left, e.clientY - r.top)
     requestRender()
   }
   const onContext = (e: Event) => e.preventDefault() // right-drag pans
@@ -945,7 +954,8 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
         },
         onDrag(dx, dy, pan) {
           if (inspect!.active) {
-            inspect!.drag(dx, dy)
+            if (pan) inspect!.pan(dx, dy)
+            else inspect!.drag(dx, dy)
           } else if (pan) {
             panWorld(dx, dy)
             setHover(null)
@@ -963,8 +973,10 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
           requestRender()
         },
         onPinch(r, mx, my, dx, dy) {
-          if (inspect!.active) inspect!.zoomBy(r)
-          else {
+          if (inspect!.active) {
+            inspect!.zoomBy(r, mx, my)
+            inspect!.pan(dx, dy)
+          } else {
             zoomWorld(r, mx, my)
             panWorld(dx, dy)
           }
@@ -1002,7 +1014,7 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
     if (e.key === 'Escape') {
       const p = store.get().phase
       if (p === 'open' || p === 'opening') close()
-    } else if (inspect.key(e)) {
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && inspect.key(e)) {
       e.preventDefault()
       requestRender()
     } else if (!inspect.active && store.get().phase === 'idle' && !solo && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey) {
@@ -1025,6 +1037,11 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
     }
   }
   window.addEventListener('keydown', onKey)
+  const onReset = () => {
+    inspect?.resetView()
+    requestRender()
+  }
+  window.addEventListener('island:reset-view', onReset) // the panel's reset-view button
 
   const offRequest = store.onRequest((r) => (r.type === 'open' ? open(r.id) : r.type === 'openShell' ? openShell(r.id) : r.type === 'openFigure' ? openFigure(r.id) : close()))
   const offStore = store.subscribe(() => {
@@ -1091,6 +1108,7 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
       stopLoop()
       cancelAnimationFrame(onDemand)
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('island:reset-view', onReset)
       document.removeEventListener('visibilitychange', onVis)
       canvas.removeEventListener('wheel', onWheel)
       canvas.removeEventListener('contextmenu', onContext)

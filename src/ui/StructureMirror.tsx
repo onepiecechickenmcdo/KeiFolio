@@ -192,6 +192,11 @@ export default function StructureMirror() {
           </span>
         </div>
       ))}
+      {phase === 'open' && (
+        <button type="button" className={styles.reset} onClick={() => window.dispatchEvent(new Event('island:reset-view'))}>
+          Reset view <kbd>R</kbd>
+        </button>
+      )}
       <div ref={tagRef} className={styles.tag} data-show={shellId ? 'true' : 'false'} aria-hidden="true">
         {tagLabel}
       </div>

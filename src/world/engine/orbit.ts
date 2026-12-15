@@ -57,7 +57,8 @@ export interface Orbit {
   zoomAt(k: number, rx: number, ry: number, clamp: (ox: number, oy: number, z: number) => [number, number], zmax?: number): void
 }
 
-export function createOrbit(init: { az: number; el: number } = { az: AZ.def, el: EL.def }): Orbit {
+/** `hardEl`: pitch stops dead at its limits (no soft band, no spring-back): the inspect camera */
+export function createOrbit(init: { az: number; el: number } = { az: AZ.def, el: EL.def }, hardEl = false): Orbit {
   let rawAz: number = init.az
   let rawEl: number = init.el
   let vAz = 0
@@ -70,14 +71,14 @@ export function createOrbit(init: { az: number; el: number } = { az: AZ.def, el:
   let oxt = 0
   let oyt = 0
   let rate: number = Z_RATE
-  const win = (x: number, lo: number, hi: number, k: number) => Math.min(hi + 3 * k, Math.max(lo - 3 * k, x))
+  const win = (x: number, lo: number, hi: number, k: number) => (hardEl ? Math.min(hi, Math.max(lo, x)) : Math.min(hi + 3 * k, Math.max(lo - 3 * k, x)))
   const wrap = (x: number) => ((x % 360) + 360) % 360
   return {
     get az() {
       return wrap(rawAz)
     },
     get el() {
-      return softLimit(rawEl, EL.lo, EL.hi, EL.k)
+      return hardEl ? Math.min(EL.hi, Math.max(EL.lo, rawEl)) : softLimit(rawEl, EL.lo, EL.hi, EL.k)
     },
     get zoom() {
       return z

@@ -3,7 +3,7 @@ import { windAt } from '../core/clock.ts'
 import { PALETTE_KEYS } from '../core/palette.ts'
 import type { ColorKey } from '../core/palette.ts'
 import type { FigureHandle, Site, WorldCtx } from '../core/types.ts'
-import { Change, Kit, makeHandle } from './kit.ts'
+import { Change, Kit, groundAt, makeHandle } from './kit.ts'
 import type { Opt, V3 } from './kit.ts'
 import { LiveMesh, clothGeo } from './live.ts'
 
@@ -68,7 +68,10 @@ export function buildGirl(ctx: WorldCtx, site: Site): FigureHandle {
 
   k.as('part')
   // ---------------------------------------------------------------- the figure (sways as one)
-  const fig = k.dyn('girl', GIRL[0] * S, GIRL[1] * S, GIRL[2] * S, BASE_YAW)
+  // the summit is not perfectly flat: seat everything on the final terrain under it (heights relative to the site centre)
+  const gAt = (x: number, z: number): number => groundAt(ctx, site, x * S, z * S)
+  const figY = gAt(GIRL[0], GIRL[2])
+  const fig = k.dyn('girl', GIRL[0] * S, figY, GIRL[2] * S, BASE_YAW)
 
   for (const s of [-1, 1]) {
     box('sneakers', 'shoe', 0.11, 0.08, 0.21, s * 0.085, 0.045, 0.035)
@@ -175,18 +178,33 @@ export function buildGirl(ctx: WorldCtx, site: Site): FigureHandle {
   k.as('prop')
   const px = POLE[0], pz = POLE[2]
   org = [0, 0, 0]
-  cyl('flag pole', 'trunk', 0.016, 0.018, POLE_H, px, POLE_H / 2 - 0.05, pz, 6)
-  ball('pole knob', 'mustard', 0.032, px, POLE_H - 0.03, pz, 1)
-  for (let i = 0; i < 5; i++) {
-    const m = k.mesh(new THREE.DodecahedronGeometry((0.07 + (i % 2) * 0.02) * S, 0), i % 2 ? 'rockLight' : 'rock', 'rock mound', ...at(px + Math.cos(i * 1.3) * 0.08, 0.03, pz + Math.sin(i * 1.3) * 0.08))
-    m.rotation.y = i
+  // lowest point of a root-level mesh, to rest it on `y`
+  const seat = (m: THREE.Mesh, y: number): number => {
+    m.updateMatrix()
+    m.geometry.computeBoundingBox()
+    const bb = (m.geometry.boundingBox as THREE.Box3).clone().applyMatrix4(m.matrix)
+    m.position.y += y - bb.min.y
+    return bb.max.y + (y - bb.min.y)
   }
+  const poleY = gAt(px, pz)
+  seat(cyl('flag pole', 'trunk', 0.016, 0.018, POLE_H, px, POLE_H / 2, pz, 6), poleY - 0.01)
+  ball('pole knob', 'mustard', 0.032, px, POLE_H - 0.03, pz, 1).position.y += poleY
+  for (let i = 0; i < 5; i++) {
+    const x = px + Math.cos(i * 1.3) * 0.08
+    const z = pz + Math.sin(i * 1.3) * 0.08
+    const m = k.mesh(new THREE.DodecahedronGeometry((0.07 + (i % 2) * 0.02) * S, 0), i % 2 ? 'rockLight' : 'rock', 'rock mound', ...at(x, 0.03, z))
+    m.rotation.y = i
+    seat(m, gAt(x, z))
+  }
+  // cairn: the first stone rests on the rock, each next one on the one below
+  let top = gAt(CAIRN[0], CAIRN[2])
   for (let i = 0; i < 4; i++) {
-    const m = k.mesh(new THREE.DodecahedronGeometry((0.11 - i * 0.02) * S, 0), i % 2 ? 'rockLight' : 'rock', 'summit cairn', ...at(CAIRN[0] + (i % 2 ? 0.01 : -0.01), 0.07 + i * 0.12, CAIRN[2] + (i === 2 ? 0.01 : 0)))
+    const m = k.mesh(new THREE.DodecahedronGeometry((0.11 - i * 0.02) * S, 0), i % 2 ? 'rockLight' : 'rock', 'summit cairn', ...at(CAIRN[0] + (i % 2 ? 0.01 : -0.01), 0.07, CAIRN[2] + (i === 2 ? 0.01 : 0)))
     m.rotation.y = i * 1.1
+    top = seat(m, i === 0 ? top : top - 0.02)
   }
   const FW = 0.56 * S
-  const flag: LiveMesh = k.live('red flag', [{ tag: 'flag', geo: clothGeo(FW, 0.36 * S, 16, 8, () => 'flagRed') }], (px + 0.01) * S, (POLE_H - 0.26) * S, pz * S)
+  const flag: LiveMesh = k.live('red flag', [{ tag: 'flag', geo: clothGeo(FW, 0.36 * S, 16, 8, () => 'flagRed') }], (px + 0.01) * S, poleY + (POLE_H - 0.26) * S, pz * S)
   k.finish()
 
   // ---------------------------------------------------------------- motion
@@ -211,7 +229,7 @@ export function buildGirl(ctx: WorldCtx, site: Site): FigureHandle {
     const glasses = win(c, 5, 7, 0.5)
     const shade = win(c, 7.5, 11, 0.35)
     const wave = Math.max(win(c, 12, 15, 0.35), e)
-    fig.position.y = Math.sin(t * 1.6) * 0.006 * S
+    fig.position.y = figY + Math.sin(t * 1.6) * 0.006 * S
     fig.rotation.z = Math.sin(t * 0.5) * 0.01
     fig.rotation.y = BASE_YAW * (1 - e) + Math.sin(t * 0.23) * 0.08 * (1 - e)
     head.rotation.y = look * Math.sin((c / 4.5) * Math.PI * 2) * 0.55 + shade * Math.sin((c - 7.5) * 1.1) * 0.45

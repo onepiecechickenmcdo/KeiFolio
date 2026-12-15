@@ -10,8 +10,8 @@ import { zoneClearance } from './scatter.ts'
 
 const env = buildEnvironment(fakeCtx())
 const T: Record<string, number> = {
-  palms: 34, palmettos: 16, bushes: 70, hardyTrees: 10, tufts: 450, duneGrass: 120, flowers: 140, hedgeRuns: 4,
-  pebbles: 200, stones: 80, boulders: 40, outcropRocks: 24, outcropClusters: 6, seaStacks: 5, stackArches: 1,
+  palms: 34, palmettos: 16, bushes: 55, hardyTrees: 10, tufts: 350, duneGrass: 95, flowers: 110,
+  pebbles: 160, stones: 55, boulders: 40, outcropRocks: 24, outcropClusters: 6, seaStacks: 5, stackArches: 1,
   stackCaps: 2, stackNests: 1, tidePools: 3, crabs: 1, driftwood: 5, cairns: 5, cave: 1, flyingGulls: 7,
   walkers: 12, beachPeople: 8, swimmers: 2, jettyFishers: 1, goats: 3, sailboats: 1, bangkas: 1, bangkaFishers: 2,
   kayaks: 2, laneBuoys: 4, mooringBuoys: 1, sprayPuffs: 6,
@@ -29,7 +29,6 @@ test('no vegetation, rock or beach person inside a site zone; walkers keep 3 m o
     ...p.stones, ...p.boulders, ...p.outcrops.flat(), ...p.cairns, ...p.edging,
   ]
   for (const it of all) assert.ok(zoneClearance(it.x, it.z) > 0, `item at ${it.x.toFixed(1)}, ${it.z.toFixed(1)} in a zone`)
-  for (const h of p.hedges) assert.ok(zoneClearance(h.x, h.z) > 0)
   for (const b of p.beachPeople) assert.ok(zoneClearance(b.x, b.z) > 0, b.kind)
   for (const w of p.walkers) for (const q of w.pts) assert.ok(zoneClearance(q[0], q[1]) >= 3, `walker ${q}`)
   for (const id of Object.keys(SITES)) assert.ok(id)
@@ -40,7 +39,7 @@ test('summit clearing: nothing within 1.5 m of the peak, and the top is flat', (
   const near = (x: number, z: number) => Math.hypot(x - PEAK.x, z - PEAK.z) < 1.5
   const pts: { x: number; z: number }[] = [
     ...p.palms, ...p.palmettos, ...p.bushes, ...p.trees, ...p.tufts, ...p.dune, ...p.flowers, ...p.pebbles,
-    ...p.stones, ...p.boulders, ...p.outcrops.flat(), ...p.cairns, ...p.edging, ...p.hedges, ...p.goats,
+    ...p.stones, ...p.boulders, ...p.outcrops.flat(), ...p.cairns, ...p.edging, ...p.goats,
     ...p.walkers.flatMap((w) => w.pts.map((q) => ({ x: q[0], z: q[1] }))),
   ]
   for (const q of pts) assert.ok(!near(q.x, q.z), `item at ${q.x.toFixed(1)}, ${q.z.toFixed(1)} on the summit`)

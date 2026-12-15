@@ -1,15 +1,18 @@
 import * as THREE from 'three'
 import { store } from '../core/store.ts'
 import type { ShellId, StructureHandle } from '../core/types.ts'
-import { boxCorners, DEG, fitBox, lerpView } from './frame.ts'
+import { boxCorners, DEG, fitBox, lerpView, project } from './frame.ts'
 import type { Rect, V3, View } from './frame.ts'
 import { createOrbit } from './orbit.ts'
 import { INSPECT_LAYER, INSPECT_THIN } from './pipeline.ts'
 import { timeline } from './timeline.ts'
 import type { TimelineState } from './timeline.ts'
 
-export const ZOOM_MAX = 2.5 // a single target: a little closer than fitted, never lost
-const KEY_STEP = 5
+export const ZOOM_MAX = 8 // from the whole plate (1) to a small prop; also capped at MAX_PX_PER_M below
+const MAX_PX_PER_M = 160
+const KEY_PAN = 90 // px per arrow press
+const KEY_TURN = 12 // deg per Q/E press
+const KEY_TILT = 6
 
 
 export interface InspectDeps {
@@ -48,7 +51,8 @@ export function createInspect(d: InspectDeps) {
   let inspectedSent = false
   let base: View | null = null
   // the same damped orbit as the island: free yaw, pitch 10..80 deg, eased drag, inertia and zoom
-  let orb = createOrbit({ az: 0, el: INSPECT_EL / DEG })
+  let orb = createOrbit({ az: 0, el: INSPECT_EL / DEG }, true)
+  let radius = 1 // px: the plate's reach from the view target at the fitted scale; the pan limit grows with zoom
   const saved = new Map<THREE.Object3D, number>()
 
   const swapLayers = (root: THREE.Object3D, on: boolean) => {
@@ -67,6 +71,18 @@ export function createInspect(d: InspectDeps) {
     })
   }
 
+  const withRadius = (v: View, pts: V3[]): View => {
+    radius = Math.max(1, ...pts.map((p) => Math.hypot(project(v, p)[0] - v.cx, project(v, p)[1] - v.cy)))
+    return v
+  }
+  /** a pan stays inside the plate: the view target may drift from its fitted spot by the plate's reach at this zoom */
+  const clamp = (ox: number, oy: number, z: number): [number, number] => {
+    const m = radius * z
+    const r = Math.hypot(ox, oy)
+    return r > m ? [(ox * m) / r, (oy * m) / r] : [ox, oy]
+  }
+  const zmax = () => Math.min(ZOOM_MAX, Math.max(1, MAX_PX_PER_M / Math.max(1e-6, base?.scale ?? 1)))
+
   const computeBase = (id: string): View => {
     const h = d.handles.get(id)!
     const wv = d.worldView()
@@ -82,7 +98,7 @@ export function createInspect(d: InspectDeps) {
     const sum = pts.reduce((a, p) => [a[0] + p[0], a[1] + p[1], a[2] + p[2]], [0, 0, 0])
     const centre: V3 = [sum[0] / pts.length, sum[1] / pts.length, sum[2] / pts.length]
     const box = d.box()
-    return fitBox(wv.az + h.inspectView.yaw, INSPECT_EL, centre, pts, box, 0.48 * d.viewportH())
+    return withRadius(fitBox(wv.az + h.inspectView.yaw, INSPECT_EL, centre, pts, box, 0.48 * d.viewportH()), pts)
   }
 
   const computeShellBase = (root: THREE.Object3D, bounds: THREE.Box3): View => {
@@ -94,7 +110,7 @@ export function createInspect(d: InspectDeps) {
     })
     pts.push(...(d.cutOpen?.(`shell:${shell}`) ?? []))
     const c = root.getWorldPosition(new THREE.Vector3())
-    return fitBox(wv.az, INSPECT_EL, [c.x, c.y, c.z], pts, d.box(), SHELL_MAX_H * d.viewportH())
+    return withRadius(fitBox(wv.az, INSPECT_EL, [c.x, c.y, c.z], pts, d.box(), SHELL_MAX_H * d.viewportH()), pts)
   }
 
   const apply = (s: TimelineState) => {
@@ -127,7 +143,7 @@ export function createInspect(d: InspectDeps) {
   }
 
   const resetDrag = () => {
-    orb = createOrbit({ az: 0, el: INSPECT_EL / DEG })
+    orb = createOrbit({ az: 0, el: INSPECT_EL / DEG }, true)
   }
 
   return {
@@ -216,6 +232,8 @@ export function createInspect(d: InspectDeps) {
         az: base.az + orb.az * DEG,
         el: orb.el * DEG,
         scale: base.scale * orb.zoom,
+        cx: base.cx + orb.ox,
+        cy: base.cy + orb.oy,
       }
       return lerpView(d.worldView(), b, state.flight)
     },
@@ -226,20 +244,40 @@ export function createInspect(d: InspectDeps) {
     release() {
       orb.release()
     },
-    zoomBy(ratio: number) {
-      if (!this.dragEnabled) return
-      orb.zoomAt(ratio, 0, 0, () => [0, 0], ZOOM_MAX)
+    /** wheel or pinch: zoom about the screen point (px, py); the view centre when none is given */
+    zoomBy(ratio: number, px?: number, py?: number) {
+      if (!this.dragEnabled || !base) return
+      const rx = px === undefined ? 0 : px - base.cx
+      const ry = py === undefined ? 0 : py - base.cy
+      orb.zoomAt(ratio, rx, ry, clamp, zmax())
     },
-    /** keyboard: arrows turn 5 deg, + / - zoom. Returns true when handled. */
+    /** right-drag, shift-drag, two-finger drag: the content follows the pointer, held inside the plate */
+    pan(dx: number, dy: number) {
+      if (!this.dragEnabled) return
+      orb.pan(dx, dy, clamp)
+    },
+    /** back to the opening view (R key or the panel button) */
+    resetView() {
+      if (!this.dragEnabled) return
+      orb.reset()
+    },
+    /** keys, as in the world: arrows and WASD pan, Q/E turn, PageUp/PageDown tilt, + / - zoom, R resets. Returns true when handled. */
     key(e: { key: string }): boolean {
       if (!this.dragEnabled) return false
-      switch (e.key) {
-        case 'ArrowLeft': orb.nudge(-KEY_STEP, 0); break
-        case 'ArrowRight': orb.nudge(KEY_STEP, 0); break
-        case 'ArrowUp': orb.nudge(0, -KEY_STEP); break
-        case 'ArrowDown': orb.nudge(0, KEY_STEP); break
-        case '+': case '=': orb.zoomAt(1.05, 0, 0, () => [0, 0], ZOOM_MAX); break
-        case '-': case '_': orb.zoomAt(1 / 1.05, 0, 0, () => [0, 0], ZOOM_MAX); break
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key
+      const red = d.reduced()
+      switch (k) {
+        case 'ArrowLeft': case 'a': this.pan(KEY_PAN, 0); break
+        case 'ArrowRight': case 'd': this.pan(-KEY_PAN, 0); break
+        case 'ArrowUp': case 'w': this.pan(0, KEY_PAN); break
+        case 'ArrowDown': case 's': this.pan(0, -KEY_PAN); break
+        case 'q': orb.kick(KEY_TURN, 0, red); break
+        case 'e': orb.kick(-KEY_TURN, 0, red); break
+        case 'PageUp': orb.kick(0, KEY_TILT, red); break
+        case 'PageDown': orb.kick(0, -KEY_TILT, red); break
+        case '+': case '=': this.zoomBy(1.15); break
+        case '-': case '_': this.zoomBy(1 / 1.15); break
+        case 'r': this.resetView(); break
         default: return false
       }
       return true

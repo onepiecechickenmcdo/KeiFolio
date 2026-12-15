@@ -79,7 +79,7 @@ test('furniture: inventory, draw calls, outside zones', () => {
     if (n) names.add(String(n))
   })
   const has = (re: RegExp, n: number): void => assert.equal([...names].filter((x) => re.test(x)).length >= n, true, `${re} x${n}`)
-  has(/path lamp/, 4); has(/path bench/, 3); has(/path bin/, 2); has(/drinking tap/, 1)
+  has(/path lamp/, 3); has(/path bench/, 3); has(/path bin/, 1); has(/drinking tap/, 1)
   has(/direction post/, 2); has(/rope rail/, 2); has(/telescope/, 1); has(/lookout bench/, 1); has(/lookout flag/, 1); has(/hiker/, 2)
   assert.ok(measure(f.root).calls <= 6, `calls ${measure(f.root).calls}`)
   assert.ok(measure(f.root).tris < 40000)

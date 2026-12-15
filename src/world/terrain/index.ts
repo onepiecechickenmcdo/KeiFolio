@@ -38,7 +38,7 @@ export function buildEnvironment(ctx: WorldCtx): TerrainEnvironment {
   terrain.receiveShadow = true
   root.add(terrain)
 
-  // one merged static mesh: rocks, trees, flowers, hedges, driftwood, tide pools, beach scenes, soil sides
+  // one merged static mesh: rocks, trees, flowers, driftwood, tide pools, beach scenes, soil sides
   const parts = new Parts()
   addRocks(parts, ctx.ground, plan)
   addStaticLife(parts, ctx, ctx.ground, plan)
@@ -95,7 +95,6 @@ export function buildEnvironment(ctx: WorldCtx): TerrainEnvironment {
     tufts: c.tufts,
     duneGrass: c.dune,
     flowers: c.flowers,
-    hedgeRuns: c.hedges,
     pebbles: c.pebbles,
     stones: c.stones,
     boulders: c.boulders,

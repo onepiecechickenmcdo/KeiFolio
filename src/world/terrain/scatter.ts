@@ -45,7 +45,6 @@ export interface Plan {
   tufts: Item[]
   dune: Item[]
   flowers: Item[]
-  hedges: { x: number; z: number; yaw: number; len: number }[]
   pebbles: Item[]
   stones: Item[]
   boulders: Item[]
@@ -189,7 +188,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
   const item = (x: number, z: number, s: number, yaw: number, v = 0): Item => ({ x, y: hc(x, z), z, s, yaw, v })
 
   const plan: Plan = {
-    palms: [], palmettos: [], bushes: [], trees: [], bananas: [], bamboo: [], tufts: [], dune: [], flowers: [], hedges: [], pebbles: [], stones: [],
+    palms: [], palmettos: [], bushes: [], trees: [], bananas: [], bamboo: [], tufts: [], dune: [], flowers: [], pebbles: [], stones: [],
     boulders: [], outcrops: [], stacks: [], pools: [], driftwood: [], cairns: [], edging: [], cave: null,
     jetty: { x: 0, z: 0, yaw: 0 }, walkers: [], beachPeople: [], goats: [], buoys: [], counts: {},
   }
@@ -266,30 +265,32 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     plan.beachPeople.push({ kind: 'fisher', x: tip.x, y: 0.9, z: tip.z, yaw: Math.atan2(Math.cos(j.yaw), Math.sin(j.yaw)), v: 1 })
   }
 
-  // ---- Hedges (4 runs) beside the paths near the hut and the stall.
+  // ---- Shrub clumps (4) beside the paths: 3 to 5 bushes of different sizes in an irregular huddle, never a line.
   {
     const rng = rngOf(131)
-    const lines = [PATH[1], PATH[0], PATH[0], PATH[2]]
     for (let k = 0; k < 4; k++) {
-      let done = false
-      for (let tries = 0; tries < 20000 && !done; tries++) {
-        const line = tries < 6000 ? lines[k] : tries < 13000 ? PATH[1] : PATH[0] // fall back to a longer path if this one is full
-        const total = polyLength(line)
-        const len = 3.4 + rng() * 1.8
-        const s0 = rng() * Math.max(1, total - len)
+      for (let tries = 0; tries < 6000; tries++) {
+        const line = PATH[tries < 3000 ? [1, 0, 0, 1][k] : 0]
+        const q = polyAt(line, rng() * polyLength(line))
         const side = rng() < 0.5 ? -1 : 1
-        const off = 2.3
-        const pts = [0, 0.25, 0.5, 0.75, 1].map((u) => {
-          const q = polyAt(line, s0 + len * u)
-          return { x: q.x - q.dz * off * side, z: q.z + q.dx * off * side }
-        })
-        if (!pts.every((p) => zoneClearance(p.x, p.z) > 1.2 && dist(p.x, p.z) > 5 && slope(p.x, p.z) < (tries < 3000 ? 0.75 : 1.3) && grid.ok(p.x, p.z, 0.4))) continue
-        if (plan.hedges.some((e) => Math.hypot(e.x - pts[2].x, e.z - pts[2].z) < 3.4)) continue
-        for (const p of pts) grid.add(p.x, p.z, 0.5)
-        const a = pts[0]
-        const b = pts[4]
-        plan.hedges.push({ x: pts[2].x, z: pts[2].z, yaw: Math.atan2(b.x - a.x, b.z - a.z), len: Math.hypot(b.x - a.x, b.z - a.z) })
-        done = true
+        const off = 2.6 + rng() * 2.2
+        const cx = q.x - q.dz * off * side
+        const cz = q.z + q.dx * off * side
+        if (zoneClearance(cx, cz) < 2 || dist(cx, cz) < 5 || slope(cx, cz) > 0.75 || !grid.ok(cx, cz, 1.2)) continue
+        if (plan.bushes.some((e) => Math.hypot(e.x - cx, e.z - cz) < 5)) continue
+        const n = 3 + ((rng() * 3) | 0)
+        let placed = 0
+        for (let i = 0; i < n * 6 && placed < n; i++) {
+          const a = rng() * 6.28
+          const r = rng() * 1.5
+          const x = cx + Math.cos(a) * r
+          const z = cz + Math.sin(a) * r
+          if (zoneClearance(x, z) < 1.2 || dist(x, z) < 3 || slope(x, z) > 1 || pathDistance(x, z) < 1.8 || !grid.ok(x, z, 0.4)) continue
+          grid.add(x, z, 0.5)
+          plan.bushes.push(item(x, z, 0.7 + rng() * 1.3, rng() * 6.28, (rng() * 2) | 0))
+          placed++
+        }
+        if (placed >= 3) break
       }
     }
   }
@@ -325,15 +326,15 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     // path edging: stones on both sides, denser on curves
     for (const line of PATH) {
       const len = polyLength(line)
-      for (let s = 0.6; s < len; s += 1.25) {
+      for (let s = 0.6; s < len; s += 1.4 + rng() * 2.9) {
         const p = polyAt(line, s)
         const q = polyAt(line, s + 1.2)
         const curve = Math.abs(p.dx * q.dz - p.dz * q.dx) > 0.12
         for (const side of [-1, 1]) {
           if (!curve && rng() < 0.45) continue
-          const off = 1.28 + rng() * 0.1
-          const x = p.x - p.dz * off * side + (rng() - 0.5) * 0.15
-          const z = p.z + p.dx * off * side + (rng() - 0.5) * 0.15
+          const off = 1.25 + rng() * 0.45
+          const x = p.x - p.dz * off * side + (rng() - 0.5) * 0.3
+          const z = p.z + p.dx * off * side + (rng() - 0.5) * 0.3
           if (zoneClearance(x, z) < 0.6 || dist(x, z) < 1 || lookoutD(x, z) < 3.3 || streamDistance(x, z) < 1.6) continue
           if (segDist(x, z, PIER.root[0], PIER.root[1], PIER.head[0], PIER.head[1]).d < 3) continue
           plan.edging.push(item(x, z, 0.16 + rng() * 0.1, rng() * 6.28, (rng() * 3) | 0))
@@ -483,18 +484,19 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     const rng = rngOf(113)
     // stream banks every ~3 m
     const L = polyLength(STREAM)
-    for (let s = 3.5; s < L - 4; s += 3.4) {
+    for (let s = 3.5; s < L - 4; s += 2.2 + rng() * 3.4) {
       const p = polyAt(STREAM, s)
-      const side = ((s / 3.4) | 0) % 2 ? 1 : -1
-      const x = p.x - p.dz * 1.5 * side
-      const z = p.z + p.dx * 1.5 * side
+      const side = rng() < 0.5 ? 1 : -1
+      const off = 1.4 + rng() * 0.9
+      const x = p.x - p.dz * off * side
+      const z = p.z + p.dx * off * side
       if (dist(x, z) > 1 && zoneClearance(x, z) > 1.5 && grid.ok(x, z, 0.5)) {
         grid.add(x, z, 0.5)
         plan.stones.push(item(x, z, 0.6 + rng() * 0.4, rng() * 6.28, (rng() * 3) | 0))
       }
     }
     let guard = 0
-    while (plan.stones.length < 84 && guard++ < 4000) {
+    while (plan.stones.length < 55 && guard++ < 4000) {
       const shore = rng() < 0.45
       // inland stones sit along a path edge or a stream bank, or at a cliff foot; shore stones sit at the waterline
       const inland = (): { x: number; z: number } => {
@@ -531,7 +533,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     }
     // Loose pebbles on the beach and along path edges up to 210.
     guard = 0
-    while (plan.pebbles.length < 215 && guard++ < 6000) {
+    while (plan.pebbles.length < 168 && guard++ < 6000) {
       // loose pebbles drift in around the driftwood, the stones and the path edge, never evenly sprinkled
       const beach = rng() < 0.6
       const anchors = [...plan.driftwood, ...plan.stones]
@@ -599,7 +601,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
   // ---- Bushes (70), hardy trees (10).
   {
     const rng = rngOf(127)
-    const sizes = [0.8, 1.3, 2.0]
+    const sizes = [0.7, 1.0, 1.4, 1.8, 2.2]
     const okB = (x: number, z: number) => dist(x, z) > 4.5 && slope(x, z) < 1.0 && clear(x, z, { zone: 1.8, path: 1.8 })
     let guard = 0
     // Canopy trees (talisay, narra): beside the stream and in the moist gullies of the lower mountain, never on bare ridges.
@@ -661,7 +663,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       plan.bamboo.push(item(x, z, 0.9 + rng() * 0.4, rng() * 6.28))
     }
     guard = 0
-    while (plan.bushes.length < 84 && guard++ < 24000) {
+    while (plan.bushes.length < 66 && guard++ < 24000) {
       const mode = guard % 4
       let p: { x: number; z: number }
       if (mode === 0) {
@@ -681,7 +683,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       if (mode === 1 && (h(p.x, p.z) < 0.5 || h(p.x, p.z) > 9 || (h(p.x, p.z) > 3 && gullyness(p.x, p.z) < 0.4))) continue
       if (!okB(p.x, p.z) || !grid.ok(p.x, p.z, 0.8)) continue
       grid.add(p.x, p.z, 0.8)
-      const sz = sizes[(rng() * 3) | 0]
+      const sz = sizes[(rng() * 5) | 0] * (0.85 + rng() * 0.3)
       plan.bushes.push(item(p.x, p.z, sz, rng() * 6.28, (rng() * 2) | 0))
     }
   }
@@ -693,7 +695,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     let guard = 0
     // denser around rocks
     const rocks = [...plan.boulders, ...plan.stones].filter((r) => dist(r.x, r.z) > 4)
-    while (plan.tufts.length < 160 && rocks.length && guard++ < 3000) {
+    while (plan.tufts.length < 125 && rocks.length && guard++ < 3000) {
       const r = rocks[(rng() * rocks.length) | 0]
       const a = rng() * 6.28
       const rr = r.s + 0.4 + rng() * 1.2
@@ -705,7 +707,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       }
     }
     guard = 0
-    while (plan.tufts.length < 540 && guard++ < 20000) {
+    while (plan.tufts.length < 340 && guard++ < 20000) {
       const x = -52 + rng() * 100
       const z = -50 + rng() * 100
       if (!okG(x, z) || (h(x, z) > 3 && gullyness(x, z) < 0.4)) continue // ridges stay bare
@@ -718,7 +720,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     }
     guard = 0
     const dunes = [{ x: SITES.weather.x, z: SITES.weather.z, r0: SITES.weather.footprint + 1.5, r1: 17 }]
-    while (plan.dune.length < 125 && guard++ < 9000) {
+    while (plan.dune.length < 97 && guard++ < 9000) {
       const p = rng() < 0.45 ? around(rng, dunes[0].x, dunes[0].z, dunes[0].r0, dunes[0].r1)() : coastPoint(-180 + rng() * 360, 3.6 + rng() * 2.6)
       const d0 = dist(p.x, p.z)
       if (d0 < 3 || d0 > 11 || slope(p.x, p.z) > 0.5 || !clear(p.x, p.z, { zone: 1.4, path: 1.4, shell: 1.6 }) || !grid.ok(p.x, p.z, 0.35)) continue
@@ -732,7 +734,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       ...[2, 4, 6, 8].map((s) => polyAt(PATH[1], s * 3.2)),
       ...[2, 4, 6, 9].map((s) => polyAt(PATH[0], s * 5)),
     ]
-    while (plan.flowers.length < 145 && guard++ < 3000) {
+    while (plan.flowers.length < 113 && guard++ < 3000) {
       const hub = hubs[(rng() * hubs.length) | 0]
       const base = around(rng, hub.x, hub.z, 1.5, 3.2)()
       if (!okG(base.x, base.z) && !(dist(base.x, base.z) > 3.5 && clear(base.x, base.z, { zone: 1.4, path: 1.4, stream: 1.0, shell: 1.2 }))) continue
@@ -836,7 +838,6 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
   c.tufts = plan.tufts.length
   c.dune = plan.dune.length
   c.flowers = plan.flowers.length
-  c.hedges = plan.hedges.length
   c.pebbles = plan.pebbles.length
   c.stones = plan.stones.length
   c.boulders = plan.boulders.length

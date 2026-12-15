@@ -136,3 +136,30 @@ Each row repeats a prop group from the tables above with its realism verdict and
 | Furniture | Benches, bins, lamp posts, tap, direction posts, rope rails | Fine | none |
 | Lookout | Deck, coin telescope, bench, flag | Fine | none |
 | Girl | Red check shirt, jeans, white sneakers, glasses, flag | Owner's figure, left as approved | scaled to island-person height (1.7 m) |
+
+## Update: bikes and summit seating
+
+| Structure | Prop group | Where | Purpose | Status | Realism |
+|---|---|---|---|---|---|
+| Stall | Bikes 1-2 + bike rack (new) | rack at (-2.95, 1.8); bikes at (-3.9, 1.5) and (-3.9, 2.1), 0.6 m apart, all facing +x | Customers park in a simple rail rack by the queue | moved, rack added | Fine (common bikes, basket on one) |
+| Ferry | Bicycle | (-4.6, 1.9) against the booth's west wall, axis along the wall | A passenger's bike leant at the booth | moved | Fine |
+| Weather | Bicycle | (-6.2, -3.3), axis along the boardwalk | Left at the boardwalk start | turned | Fine |
+| All | Bicycle model | wheels now in one vertical plane (they were turned 90 degrees to the frame), diamond frame (seat tube, top tube, down tube, head tube, seat and chain stays, fork), saddle, handlebars, cranks, optional front basket | Reads as a bike | rebuilt | Fine |
+| Summit | Girl, flag pole, rock mound, 4-stone cairn | seated on `ground.heightAt` sampled under each: feet and pole base within 2 cm, each mound stone on the rock, first cairn stone on the rock, the others on the one below | Nothing floats above the rock | fixed | Fine |
+
+`placement.test.ts` now also fails if a grounded prop or the girl's feet are more than 2 cm from the terrain under them, and checks the cairn stack. The timber stack on the building site was 6 cm low and is raised.
+
+## Detail tone-down: small props around the structures (Builder B)
+
+Owner change: cut about 20-25 percent of the small props (people, furniture, bins, crates, sacks, cones, clutter), weakest purpose first and near-duplicates in a cluster. Identity props kept: ferry departure board, lifeguard flag, stall sign and stepping stones, wind gauge and tide pole, crane and scaffolding, the girl and her flag, boats, logos. Counts are manifest props (people included).
+
+| Structure | Before | After | Change | Removed |
+|---|---|---|---|---|
+| Ferry pier | 36 | 28 | -22% | 3 gulls, crate 4, sack 2, 2 rope coils, 1 waiting passenger |
+| Lifeguard | 35 | 26 | -26% | roof gull, 2nd lounger, flip-flops 2, sandals, beach ball, 2nd kid, cooler, swimmer and swim ring |
+| Market stall | 28 | 21 | -25% | 2 sign gulls, 2 crates, 1 rice sack, chair stack, 2nd table chair |
+| Weather station | 22 | 17 | -23% | mast gull, spare tide marker, 3rd bamboo fence, 2nd shrub, 2nd equipment case |
+| First aid / site | 31 | 24 | -23% | jib gull, 2 cones, cement sack 2, tool box 2, sand pile 2, site bucket |
+| Furniture | 12 path items | 10 | -17% | lamp 4, bin 2 (now 3 lamps, 3 benches, 1 bin, 1 tap, 2 posts) |
+
+The manifest prop floors in `manifest.test.ts` are lowered to match (24 / 22 / 18 / 14 / 20), since this overrides PLAN.md. The placement and grounding tests are unchanged and green.

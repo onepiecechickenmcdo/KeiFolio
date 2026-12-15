@@ -8,7 +8,7 @@ import { Change, Kit, groundAt, lerp, makeHandle } from './kit.ts'
 import type { V2 } from './kit.ts'
 import { clothGeo } from './live.ts'
 import type { LiveItem } from './live.ts'
-import { bicycle, bin, crate, gull, lampPost, sack, umbrella } from './props.ts'
+import { bicycle, bin, crate, lampPost, sack, umbrella } from './props.ts'
 
 const TAU = Math.PI * 2
 const SLOPE = Math.atan2(0.6, 3.4) // awning pitch
@@ -243,8 +243,14 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.person('customer 2', { pose: 'stand', shirt: 'ink', skin: 'skinB' }, -1.5, 0, 1.8, Math.PI)
   k.person('customer 3', { pose: 'stand', shirt: 'sea', skin: 'skinA' }, -1.5, 0, 2.6, Math.PI)
   k.person('child with parent', { pose: 'stand', shirt: 'mustard', skin: 'skinC' }, -2.0, 0, 1.0, Math.PI, 0.56)
-  bicycle(k, 'bike 1', -3.4, 0, 1.4, 1.3, true)
-  bicycle(k, 'bike 2', -3.9, 0, 2.6, 1.0, false)
+  // customers' bikes: side by side (0.6 m apart) in a rack, all facing +x with the front wheel against the rail
+  bicycle(k, 'bike 1', -3.9, 0, 1.5, 0, true)
+  bicycle(k, 'bike 2', -3.9, 0, 2.1, 0, false)
+  k.push('bike rack', -2.95, 0, 1.8)
+  for (const sz of [-0.7, 0.7]) k.box('', 'metal', 0.06, 0.7, 0.06, 0, 0, sz)
+  k.beam('', 'metal', [0, 0.62, -0.7], [0, 0.62, 0.7], 0.05)
+  k.beam('', 'metal', [0, 0.32, -0.7], [0, 0.32, 0.7], 0.04)
+  k.end()
   // pedicab with a sidecar
   k.push('sidecar tricycle', 4.5, 0, 2.4, -0.5)
   for (const z of [-0.45, 0.45]) k.ring('', 'ink', 0.3, 0.035, 0.0, 0.33, z, 0, TAU, { thin: true })
@@ -258,10 +264,7 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.box('', 'red', 0.8, 0.28, 0.04, -0.1, 0.75, -0.9, { rot: [0.3, 0, 0] })
   k.end()
   crate(k, 'stall crate 1', 4.4, 0, -3.1, 0.2)
-  crate(k, 'stall crate 2', 5.0, 0, -2.6, -0.3)
-  crate(k, 'stall crate 3', 4.45, 0.6, -3.1, 0.5, 0.55)
   sack(k, 'rice sack 1', -4.0, 0, -2.9, 0.4)
-  sack(k, 'rice sack 2', -3.5, 0, -3.5, -0.7)
   k.push('gas tank', 4.2, 0, -1.1)
   k.cyl('', 'mustard', 0.2, 0.2, 0.5, 0, 0.05, 0, 10)
   k.ball('', 'mustard', 0.2, 0, 0.55, 0, 1, { scale: [1, 0.5, 1] })
@@ -269,13 +272,6 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.ring('', 'ink', 0.21, 0.025, 0, 0.1, 0, 0, TAU, { rot: [Math.PI / 2, 0, 0], thin: true })
   k.end()
   bin(k, 'stall bin', -2.5, 0, 2.9)
-  k.push('chair stack', -5.6, 0, 3.2, 0.4)
-  for (let i = 0; i < 3; i++) {
-    k.box('', 'canvasWhite', 0.45, 0.05, 0.45, 0, 0.45 + i * 0.1, 0.0)
-    k.box('', 'canvasWhite', 0.45, 0.45, 0.04, 0, 0.5 + i * 0.1, -0.22, { rot: [-0.15, 0, 0] })
-  }
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('', 'canvasWhite', 0.04, 0.45, 0.04, sx * 0.2, 0, sz * 0.2)
-  k.end()
   k.push('sleeping dog', -1.2, 0, -2.5, 0.8)
   k.ball('', 'trunk', 0.2, 0, 0.16, 0, 1, { scale: [1.3, 0.7, 0.8] })
   k.ball('', 'trunk', 0.11, 0.3, 0.14, 0.02, 1)
@@ -292,7 +288,7 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.ball('', 'canvasWhite', 0.1, -0.15, 0.82, -0.08, 1, { scale: [1, 0.5, 1] })
   k.end()
   umbrella(k, 'table umbrella', -4.6, 0, 4.4, 'teal', 'canvasWhite', 2.3, 1.2, 0)
-  for (const [i, p] of ([[-5.5, 4.2], [-3.8, 4.7]] as V2[]).entries()) {
+  for (const [i, p] of ([[-5.5, 4.2]] as V2[]).entries()) {
     k.push(`table chair ${i + 1}`, p[0], 0, p[1], i ? -1.9 : 1.4)
     k.box('', 'canvasWhite', 0.4, 0.04, 0.4, 0, 0.42, 0)
     k.box('', 'canvasWhite', 0.4, 0.4, 0.04, 0, 0.46, -0.2)
@@ -307,8 +303,6 @@ function build(ctx: WorldCtx, site: Site): StructureHandle {
   k.box('', 'ink', 0.58, 0.7, 0.03, 0, 0.12, 0.25, { rot: [-0.2, 0, 0] })
   for (let i = 0; i < 3; i++) k.box('', 'canvasWhite', 0.4 - i * 0.07, 0.03, 0.02, 0, 0.62 - i * 0.14, 0.3, { rot: [-0.2, 0, 0] })
   k.end()
-  gull(k, 'gull on sign 1', -0.8, 3.82, -3.42, 0.3)
-  gull(k, 'gull on sign 2', 0.85, 3.82, -3.42, -0.5)
 
   k.names.parts.add('grill smoke')
   k.finish()
