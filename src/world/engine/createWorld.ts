@@ -1017,7 +1017,11 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
             const fv = inspect!.fgView()
             if (fv && t) {
               applyView(fgCam, fv, cssW, cssH)
-              if (picker.pick(x, y, cssW, cssH, fgCam, t as TargetId)) return
+              if (picker.pick(x, y, cssW, cssH, fgCam, t as TargetId)) {
+                ;(handles.get(t) as FigureHandle | undefined)?.poke?.()
+                requestRender()
+                return
+              }
             } else if (fv && inspect!.shellOpened) {
               const root = shellPieces.get(inspect!.shellOpened)
               if (root) {

@@ -9,8 +9,13 @@ export const ABOUT = {
 } as const
 
 /** Contact links, shown in the About me panel and in the bottle on the beach. */
-/** The one phrase per section that is set in bold (the canvas review asked for one, not many). */
-export const EMPHASIS = { who: 'C# rules engine', lookingFor: 'internship for summer 2027, April to June' } as const
+/** The phrases set in bold in each section; `mark` is also highlighted. */
+export const EMPHASIS = {
+  who: ['C# rules engine', 'tested Python research agents', 'Python services'],
+  now: ['medical-AI project'],
+  lookingFor: ['internship for summer 2027, April to June', 'backend', 'full-stack', 'AI', 'ML'],
+  mark: 'internship for summer 2027, April to June',
+} as const
 
 export const CONTACT: readonly { label: string; href: string }[] = [
   { label: 'Email', href: 'mailto:elediakrystelle04@gmail.com' },
