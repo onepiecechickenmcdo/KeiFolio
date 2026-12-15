@@ -8,16 +8,26 @@ import Links from './Links'
 import PanelShell from './PanelShell'
 import styles from './ProjectPanel.module.css'
 
-/** `text` with its one emphasised phrase set in bold (or highlighted, for what she is looking for). */
-function Emph({ text, phrase, mark }: { text: string; phrase?: string; mark?: boolean }) {
-  const i = phrase ? text.indexOf(phrase) : -1
-  if (!phrase || i < 0) return <>{text}</>
-  const Tag = mark ? 'mark' : 'b'
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** `text` with each of `phrases` set in bold, as whole words; EMPHASIS.mark is also highlighted. */
+function Emph({ text, phrases }: { text: string; phrases: readonly string[] }) {
+  const re = new RegExp(`(?<![\\w-])(${phrases.map(esc).join('|')})(?![\\w-])`)
   return (
     <>
-      {text.slice(0, i)}
-      <Tag className={mark ? styles.mark : styles.bold}>{phrase}</Tag>
-      {text.slice(i + phrase.length)}
+      {text.split(re).map((part, i) =>
+        i % 2 === 0 ? (
+          part
+        ) : part === EMPHASIS.mark ? (
+          <mark key={i} className={styles.mark}>
+            {part}
+          </mark>
+        ) : (
+          <b key={i} className={styles.bold}>
+            {part}
+          </b>
+        ),
+      )}
     </>
   )
 }
@@ -31,7 +41,7 @@ function Story() {
           Who I am
         </h3>
         <p>
-          <Emph text={ABOUT.who} phrase={EMPHASIS.who} />
+          <Emph text={ABOUT.who} phrases={EMPHASIS.who} />
         </p>
       </section>
       <section className={styles.sec}>
@@ -39,7 +49,9 @@ function Story() {
           <Icon name="now" />
           Now
         </h3>
-        <p>{ABOUT.now}</p>
+        <p>
+          <Emph text={ABOUT.now} phrases={EMPHASIS.now} />
+        </p>
       </section>
       <section className={styles.sec}>
         <h3 className={styles.head}>
@@ -47,7 +59,7 @@ function Story() {
           Looking for
         </h3>
         <p>
-          <Emph text={ABOUT.lookingFor} phrase={EMPHASIS.lookingFor} mark />
+          <Emph text={ABOUT.lookingFor} phrases={EMPHASIS.lookingFor} />
         </p>
       </section>
     </>
