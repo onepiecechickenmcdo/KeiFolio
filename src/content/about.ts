@@ -3,7 +3,7 @@ import { SHELL_TOOLS } from './shells.ts'
 /** The About me copy, split across the two panels around the summit figure. */
 export const ABOUT = {
   tagline: 'I build the parts that have to be right: the rules, the data, and the tests behind them.',
-  who: 'Third-year Computer Science student at the Polytechnic University of the Philippines. I have built a C# rules engine with xUnit tests, a Node.js and Express API for Pasig River ferry times, and Python services with FastAPI.',
+  who: 'Third-year Computer Science student at the Polytechnic University of the Philippines. I have built a C# rules engine with xUnit tests for AsikaGo, tested Python research agents for Assay Research, and Python services with FastAPI.',
   now: 'Building a medical-AI project, and learning how to put AI features on top of a solid backend.',
   lookingFor: 'An internship for summer 2027, April to June. I can work on any part; backend or full-stack is what I enjoy most, and AI or ML internships are very welcome.',
 } as const

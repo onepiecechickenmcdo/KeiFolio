@@ -26,8 +26,8 @@ export const SPACING_GAP = 4
 /** Owner addition: the figure on the summit clearing (terrain PEAK), facing the default camera at the +x,+z corner. */
 export const GIRL_SITE: Site = site(-18.25, -17, -17.25, -16, 3)
 
-/** Owner addition: a message in a bottle on the dry sand south of the stall, clear of zones, props and walkers. */
-export const BOTTLE_SITE: Site = site(6.5, 29, 0, 0, 1)
+/** Owner addition: a message in a bottle on the east beach, clear of zones, props, walkers and the tech-stack logos. */
+export const BOTTLE_SITE: Site = site(37, 6.5, 0, 0, 1)
 
 export const SLAB = { size: 120, waterDepth: 5, soilDepth: 4 } as const
 

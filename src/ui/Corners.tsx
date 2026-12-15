@@ -38,10 +38,12 @@ export default function Corners() {
   const hint = inspecting
     ? touch
       ? 'DRAG TO TILT · SWIPE DOWN TO CLOSE'
-      : 'DRAG TO TILT · ESC TO GO BACK'
+      : 'DRAG TO TILT · WASD TO MOVE · ESC TO GO BACK'
     : hovered
       ? `${hovered.label} · ${verb} TO LOOK CLOSER`
-      : `DRAG TO TURN · ${verb} A BUILDING`
+      : touch
+        ? `DRAG TO TURN · ${verb} A BUILDING`
+        : `DRAG TO TURN · WASD TO MOVE · ${verb} A BUILDING`
 
   return (
     <div className={styles.corners} data-layout={layout}>

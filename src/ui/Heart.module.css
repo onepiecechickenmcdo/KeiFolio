@@ -1,0 +1,100 @@
+/* island theme: hairline pill on the pale ground, ink outline heart, the flag red when liked; no shadows */
+.heart {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.heart:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.heart:hover .pill {
+  background: white;
+  border-color: var(--ink);
+}
+.heart[data-liked='true'] .pill {
+  border-color: var(--heart);
+}
+.pill svg {
+  width: 18px;
+  height: 18px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+.heart[data-liked='true'] svg {
+  fill: var(--heart);
+  stroke: var(--heart);
+}
+.count {
+  display: inline-flex;
+  height: 1em;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.roll {
+  display: flex;
+  flex-direction: column;
+  animation: roll-up 350ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+.roll[data-up='false'] {
+  animation-name: roll-down;
+}
+.roll > span {
+  height: 1em;
+}
+@keyframes roll-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-1em);
+  }
+}
+@keyframes roll-down {
+  from {
+    transform: translateY(-1em);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (pointer: coarse) {
+  .pill {
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .pill svg {
+    transition: none;
+  }
+  .roll {
+    animation-duration: 1ms;
+  }
+}

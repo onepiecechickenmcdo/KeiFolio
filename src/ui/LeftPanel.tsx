@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { store, useUi } from '@/world/core/store'
+import Heart from './Heart'
 import styles from './LeftPanel.module.css'
 
 export default function LeftPanel() {
@@ -69,6 +70,7 @@ export default function LeftPanel() {
         >
           About me
         </button>
+        {!phone && <Heart />}
       </div>
     </section>
   )
