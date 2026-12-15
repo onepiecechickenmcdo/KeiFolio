@@ -7,6 +7,27 @@
   --label: #5a666f;
   --accent: #ff5a36;
   --heart: #c8323b; /* the summit flag's red */
+  /* readout values (all at least 4.5:1 on the ground) */
+  --tide: #1b6a8f;
+  --wind: #1e7069;
+  --ferry: #b3361a;
+  --keycap-down: #c2401f;
+  /* panels: sand paper, and each project's colour taken from its building (band, bullets) and a darker one for text */
+  --paper: #f4efe4;
+  --p-ferry: #2d5b3f;
+  --p-ferry-ink: #2d5b3f;
+  --p-lifeguard: #e2b13c;
+  --p-lifeguard-ink: #7a5c0c;
+  --p-stall: #b63f36;
+  --p-stall-ink: #a8382f;
+  --p-weather: #1e7069;
+  --p-weather-ink: #1e7069;
+  --p-firstaid: #1b6a8f;
+  --p-firstaid-ink: #1b6a8f;
+  --open: #1d5b3a;
+  --open-bg: #dcefe2;
+  --open-line: #8fc4a0;
+  --open-dot: #2e9c5a;
   --sea: #3d9bd6;
   --sea-side: #356d93;
   --sand: #ebd8a1;

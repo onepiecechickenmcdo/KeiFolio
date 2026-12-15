@@ -3,10 +3,21 @@
   z-index: 3;
   box-sizing: border-box;
   overflow-y: auto;
-  background: rgba(221, 231, 235, 0.86);
-  backdrop-filter: blur(14px);
+  /* sand paper, so the panel stands off the pale page; --p is the project's colour, --pi its text-safe shade */
+  --p: var(--accent);
+  --pi: var(--ferry);
+  background: var(--paper);
   border: 1px solid var(--line);
   padding: 20px 24px;
+}
+.band {
+  display: block;
+  height: 7px;
+  margin: -20px -24px 16px;
+  background: repeating-linear-gradient(90deg, var(--p) 0 18px, color-mix(in srgb, var(--p) 65%, white) 18px 36px);
+}
+.panel[data-layout='phone'] .band {
+  margin: -20px -20px 16px;
 }
 .panel[data-layout='desk'] {
   top: 96px;
@@ -61,12 +72,6 @@
     transform: translateX(8px);
   }
 }
-@media (prefers-reduced-transparency: reduce) {
-  .panel {
-    background: var(--ground);
-    backdrop-filter: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .in,
   .in[data-layout='phone'],
@@ -99,11 +104,16 @@
   gap: 12px;
 }
 .index {
+  display: inline-block;
   margin: 0;
+  padding: 5px 8px;
+  border-radius: 4px;
   font-size: 11px;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: 0.098em;
-  color: var(--label);
+  color: var(--pi);
+  background: color-mix(in srgb, var(--p) 16%, white);
 }
 .back {
   display: flex;
@@ -179,22 +189,53 @@
   position: relative;
   padding-left: 12px;
 }
+.facts li {
+  padding-left: 16px;
+}
 .facts li::before {
   content: '';
   position: absolute;
-  left: 0;
-  top: 0.55em;
-  width: 4px;
-  height: 4px;
-  background: var(--ink);
+  left: 1px;
+  top: 0.45em;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--p);
+  transform: rotate(45deg);
 }
 .meta {
   margin: 16px 0 0;
   padding: 16px 0 0;
   border-top: 1px solid var(--line);
   display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 6px 0;
+  grid-template-columns: 78px 1fr;
+  gap: 8px 0;
+}
+.meta dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.meta dt svg {
+  color: var(--pi);
+}
+.tags {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.tags .chip {
+  height: 22px;
+  font-size: 12px;
+  background: white;
+}
+.noLogo {
+  width: 13px;
+  height: 13px;
+  color: var(--label);
 }
 .meta dt {
   font-size: 11px;
@@ -434,6 +475,19 @@
   align-items: center;
   gap: 16px;
 }
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.links a:not(.cta) svg {
+  color: var(--pi);
+}
+.logo {
+  width: 15px;
+  height: 15px;
+  fill: var(--ink);
+}
 .links a:not(.cta) {
   font-size: 14px;
   color: var(--ink);
@@ -472,5 +526,74 @@
   }
   .cta:hover {
     transform: none;
+  }
+}
+
+/* About me: coloured section heads, one emphasised phrase each, and the open-to-work badge */
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pi);
+}
+.bold {
+  font-weight: 600;
+  color: var(--ink);
+}
+.mark {
+  font-weight: 600;
+  color: var(--ink);
+  background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 30%, transparent) 58%);
+  padding: 0 1px;
+}
+.open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 7px 11px 7px 9px;
+  border: 1px solid var(--open-line);
+  border-radius: 999px;
+  background: var(--open-bg);
+  color: var(--open);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+.openDot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--open-dot);
+}
+.openDot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--open-dot);
+  animation: ping 2s ease-out infinite;
+}
+@keyframes ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .openDot::after {
+    animation: none;
   }
 }

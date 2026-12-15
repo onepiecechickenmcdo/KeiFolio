@@ -114,7 +114,8 @@ test('girl: manifest, budgets, bounds, hitbox, reduced motion still', () => {
   assert.ok(man.parts.length >= 20, `parts ${man.parts.length}`)
   for (const n of ['flag pole', 'red flag', 'summit cairn', 'rock mound']) assert.ok(man.props.includes(n), n)
   const m = measure(h.root)
-  assert.ok(m.calls <= 10 && m.tris <= 15000, `calls ${m.calls} tris ${m.tris}`)
+  // 12: her faces and comic signs share one draw call, her peace-sign fingers another
+  assert.ok(m.calls <= 12 && m.tris <= 15000, `calls ${m.calls} tris ${m.tris}`)
   h.root.updateMatrixWorld(true)
   const hb = new THREE.Box3().setFromObject(h.hitbox)
   h.root.traverse((o) => {

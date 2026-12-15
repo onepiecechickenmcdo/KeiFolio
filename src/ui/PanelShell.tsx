@@ -1,5 +1,6 @@
 'use client'
 
+import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent, ReactNode } from 'react'
 import { store, useUi } from '@/world/core/store'
@@ -8,7 +9,8 @@ import styles from './ProjectPanel.module.css'
 const OPEN_TO_FOCUS_MS = 420 // panel starts at 380 ms, focus lands at 800 ms
 
 /** Shared dialog: focus, announce, history, focus trap, swipe-down sheet. Used by project and tech-stack panels. */
-export default function PanelShell({ active, title, index, small, media, children }: { active: boolean; title: string; index: ReactNode; small?: boolean; media?: ReactNode; children: ReactNode }) {
+/** `tone` names a project colour from globals.css (--p-stall...); without one the panel uses the orange accent. */
+export default function PanelShell({ active, title, index, small, media, tone, children }: { active: boolean; title: string; index: ReactNode; small?: boolean; media?: ReactNode; tone?: string; children: ReactNode }) {
   const { phase, layout, reducedMotion } = useUi()
   const shown = active && (phase === 'open' || phase === 'closing')
   const closing = phase === 'closing'
@@ -115,6 +117,7 @@ export default function PanelShell({ active, title, index, small, media, childre
           aria-labelledby="panel-title"
           className={`${styles.panel} ${closing ? styles.out : styles.in} ${small ? styles.small : ''}`}
           data-layout={layout}
+          style={tone ? ({ '--p': `var(--p-${tone})`, '--pi': `var(--p-${tone}-ink)` } as React.CSSProperties) : undefined}
           inert={closing}
           onPointerDown={down}
           onPointerMove={moveP}
@@ -124,6 +127,7 @@ export default function PanelShell({ active, title, index, small, media, childre
             move(0)
           }}
         >
+          <span className={styles.band} aria-hidden="true" />
           <span className={styles.grabber} aria-hidden="true" />
           <div className={styles.top}>
             <span className={styles.index}>{index}</span>

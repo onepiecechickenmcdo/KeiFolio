@@ -1,8 +1,11 @@
 'use client'
 
+import type React from 'react'
+import { toolFor } from '@/content/about'
 import { PROJECTS } from '@/content/projects'
 import type { ProjectCopy } from '@/content/projects'
 import { useUi } from '@/world/core/store'
+import Icon from './Icon'
 import PanelShell from './PanelShell'
 import Shots from './Shots'
 import styles from './ProjectPanel.module.css'
@@ -26,12 +29,39 @@ export function ProjectBody({ p }: { p: ProjectCopy }) {
         ))}
       </ul>
       <dl className={styles.meta}>
-        <dt>ROLE</dt>
-        <dd>{p.role}</dd>
-        <dt>TYPE</dt>
+        <dt>
+          <Icon name="role" />
+          ROLE
+        </dt>
+        <dd>{p.team ? `${p.role} · ${p.team}` : p.role}</dd>
+        <dt>
+          <Icon name="type" />
+          TYPE
+        </dt>
         <dd>{p.type}</dd>
-        <dt>STACK</dt>
-        <dd>{p.stack}</dd>
+        <dt>
+          <Icon name="stack" />
+          STACK
+        </dt>
+        <dd>
+          <ul className={styles.tags}>
+            {p.stack?.split(' · ').map((name) => {
+              const t = toolFor(name)
+              return (
+                <li key={name} className={styles.chip} style={t ? ({ '--c': `#${t.hex}` } as React.CSSProperties) : undefined}>
+                  {t ? (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={t.path} />
+                    </svg>
+                  ) : (
+                    <Icon name="tool" className={styles.noLogo} />
+                  )}
+                  {name}
+                </li>
+              )
+            })}
+          </ul>
+        </dd>
       </dl>
     </>
   )
@@ -44,6 +74,7 @@ export default function ProjectPanel() {
     <PanelShell
       active={p !== null}
       title={p?.title ?? ''}
+      tone={target ?? undefined}
       media={p?.shots?.length ? <Shots key={target} shots={p.shots} title={p.title} /> : undefined}
       index={
         p && (

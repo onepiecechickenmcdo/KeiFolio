@@ -94,7 +94,9 @@ export function createInspect(d: InspectDeps) {
     const pts: V3[] = boxCorners([h.bounds.min.x, h.bounds.min.y, h.bounds.min.z], [h.bounds.max.x, h.bounds.max.y, h.bounds.max.z]).map(
       (p): V3 => [sp[0] + p[0] * c + p[2] * s, y0 + p[1], sp[2] - p[0] * s + p[2] * c],
     )
-    pts.push(...(d.cutOpen?.(id) ?? []))
+    // the girl is framed on herself (her faces must read); the block of soil under her may run off the screen
+    const cut = d.cutOpen?.(id) ?? [] // also builds the block of land under the subject
+    if (id !== 'girl') pts.push(...cut)
     const sum = pts.reduce((a, p) => [a[0] + p[0], a[1] + p[1], a[2] + p[2]], [0, 0, 0])
     const centre: V3 = [sum[0] / pts.length, sum[1] / pts.length, sum[2] / pts.length]
     const box = d.box()
