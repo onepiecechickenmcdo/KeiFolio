@@ -31,6 +31,168 @@
 }
 .readout p {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.readout b {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.tide {
+  color: var(--tide);
+}
+.wind {
+  color: var(--wind);
+}
+.ferry {
+  color: var(--ferry);
+}
+.boarding {
+  letter-spacing: 0.06em;
+  animation: board 1.6s steps(2) infinite;
+}
+@keyframes board {
+  50% {
+    opacity: 0.35;
+  }
+}
+.gap {
+  width: 12px;
+}
+.arrow,
+.ring {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.arrow {
+  /* wind from the north-east blows toward the south-west: north on screen plus 225 degrees */
+  transform: rotate(calc(var(--compass, 0deg) + 225deg));
+  transition: transform 300ms ease;
+}
+.arrow path {
+  fill: none;
+  stroke: var(--wind);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ring circle {
+  fill: none;
+  stroke-width: 1.6;
+}
+.ring circle:first-child {
+  stroke: var(--line);
+  stroke-opacity: 0.35;
+}
+.ring circle:last-child {
+  stroke: var(--ferry);
+  stroke-dasharray: 34.6;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 7px 7px;
+  transition: stroke-dashoffset 900ms linear;
+}
+
+/* desk hint: keycaps that light up while held, the hovered building's name above them */
+.hintDesk {
+  position: absolute;
+  left: var(--inset);
+  bottom: var(--inset);
+}
+.over {
+  position: relative;
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 150ms ease, transform 150ms ease;
+  min-height: 1.2em;
+}
+.over[data-show='true'] {
+  opacity: 1;
+  transform: none;
+}
+.keys {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 9px 13px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.grp {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.grp small {
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--label);
+}
+.wasd {
+  display: grid;
+  grid-template-columns: repeat(3, 24px);
+  gap: 3px;
+}
+.wasd .key:nth-child(1) {
+  grid-area: 1 / 2;
+}
+.wasd .key:nth-child(2) {
+  grid-area: 2 / 1;
+}
+.wasd .key:nth-child(3) {
+  grid-area: 2 / 2;
+}
+.wasd .key:nth-child(4) {
+  grid-area: 2 / 3;
+}
+.pair {
+  display: flex;
+  gap: 3px;
+}
+.key {
+  display: grid;
+  place-items: center;
+  height: 23px;
+  min-width: 24px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  font: 600 11px/1 var(--sans);
+  color: var(--ink);
+  background: white;
+  border: 1px solid var(--line);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  transition: transform 80ms ease, background 80ms ease, color 80ms ease;
+}
+.key[data-on='true'] {
+  background: var(--accent);
+  border-color: var(--keycap-down);
+  color: var(--ink);
+  transform: translateY(2px);
+  border-bottom-width: 1px;
+}
+.mouse {
+  width: 18px;
+  height: 25px;
+}
+.mouse rect,
+.mouse path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.mouse .click {
+  fill: var(--accent);
+  stroke: none;
 }
 .compass {
   pointer-events: auto;
@@ -104,6 +266,7 @@
 
 /* world zoomed in: a small ground backdrop behind just the text */
 .hint::before,
+.over::before,
 .readout::before {
   content: '';
   position: absolute;
@@ -128,8 +291,15 @@
 @media (prefers-reduced-motion: reduce) {
   .hint::before,
   .readout::before,
-  .compass {
+  .compass,
+  .key,
+  .over,
+  .arrow,
+  .ring circle:last-child {
     transition: none;
+  }
+  .boarding {
+    animation: none;
   }
   .compass:hover {
     transform: none;
