@@ -2,16 +2,16 @@ import * as THREE from 'three'
 import { NO_OUTLINE } from '../core/layers.ts'
 import type { EnvironmentHandle, Tick, WorldCtx } from '../core/types.ts'
 import { buildBoats, buildCrab, buildGoats, buildGulls, buildWalkers } from './life.ts'
-import { buildPlan } from './scatter.ts'
+import { sharedPlan } from './shared.ts'
 import type { Plan } from './scatter.ts'
 import { addRocks, Parts } from './rocks.ts'
-import { buildShoreField } from './shoreField.ts'
-import type { LandStamp } from './shoreField.ts'
 import { soilSides } from './slab.ts'
 import { buildStream } from './stream.ts'
 import { buildTerrainGeometry, terrainMaterial } from './terrainMesh.ts'
 import { addStaticLife, buildWindVegetation } from './vegetation.ts'
 import { buildSea, buildWaterSides } from './water.ts'
+
+export { buildCut } from './cut.ts'
 
 export interface EnvironmentStats {
   drawCalls: number
@@ -21,26 +21,12 @@ export interface EnvironmentStats {
 
 export type TerrainEnvironment = EnvironmentHandle & { stats: EnvironmentStats; plan: Plan }
 
-function stamps(plan: Plan): LandStamp[] {
-  const out: LandStamp[] = []
-  for (const s of plan.stacks) {
-    if (s.arch) {
-      out.push({ x: s.x - 2.1, z: s.z, r: 1.9 }, { x: s.x + 2.1, z: s.z, r: 1.9 }, { x: s.x, z: s.z, r: 1.4 })
-    } else out.push({ x: s.x, z: s.z, r: 1.9 + s.h * 0.1 + 0.3 })
-    for (const f of s.foot) out.push({ x: f.x, z: f.z, r: f.s * 0.95 })
-  }
-  for (const cl of plan.outcrops) for (const r of cl) out.push({ x: r.x, z: r.z, r: r.s * 0.95 })
-  for (const j of plan.stones.filter((s) => s.v >= 100)) out.push({ x: j.x, z: j.z, r: j.s * 0.5 })
-  return out
-}
-
 /** Terrain, sea, waves, slab sides, rocks, vegetation, stream and ambient life. */
 export function buildEnvironment(ctx: WorldCtx): TerrainEnvironment {
   const t0 = performance.now()
   const root = new THREE.Group()
   root.name = 'environment'
-  const plan = buildPlan(ctx.ground, ctx.rng)
-  const shore = buildShoreField(ctx.ground, stamps(plan))
+  const { plan, shore } = sharedPlan(ctx)
 
   // sea and cut sides
   root.add(buildSea(ctx, shore), buildWaterSides(ctx, shore))

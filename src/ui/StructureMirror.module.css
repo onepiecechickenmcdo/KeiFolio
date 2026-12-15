@@ -71,10 +71,20 @@
 .ptag::after {
   content: '';
   position: absolute;
-  left: var(--stem-x, 50%);
+  left: calc(var(--stem-x, 50%) - 1px);
   top: 100%;
-  width: 1px;
-  height: var(--stem-h, 16px);
+  width: 2px;
+  height: var(--stem-h, 24px);
+  background: var(--label);
+}
+.ptag::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--stem-x, 50%) - 1.5px);
+  top: calc(100% + var(--stem-h, 24px) - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
   background: var(--label);
 }
 .bob {

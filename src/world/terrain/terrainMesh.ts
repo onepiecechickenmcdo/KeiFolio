@@ -13,21 +13,36 @@ const P = (k: ColorKey) => PALETTE_KEYS.indexOf(k)
 export const TERRAIN_BOX = { x0: -46, x1: 48, z0: -44, z1: 40, cell: 1.3 }
 
 /** Faceted terrain: non-indexed, every face one palette colour, +-4% value jitter. */
-export function buildTerrainGeometry(ground: Ground): THREE.BufferGeometry {
+export interface TerrainGrid {
+  nx: number
+  nz: number
+  /** world x, z of grid vertex (i, j) */
+  at(i: number, j: number): [number, number]
+}
+
+const BOX_GRID = (): TerrainGrid => {
   const { x0, x1, z0, z1, cell } = TERRAIN_BOX
   const nx = Math.ceil((x1 - x0) / cell)
   const nz = Math.ceil((z1 - z0) / cell)
+  return {
+    nx,
+    nz,
+    at(i, j) {
+      const edge = i === 0 || j === 0 || i === nx || j === nz
+      return [x0 + i * cell + (edge ? 0 : (hash2(i, j, 1) - 0.5) * 0.5), z0 + j * cell + (edge ? 0 : (hash2(i, j, 2) - 0.5) * 0.5)]
+    },
+  }
+}
+
+export function buildTerrainGeometry(ground: Ground, grid: TerrainGrid = BOX_GRID()): THREE.BufferGeometry {
+  const { nx, nz } = grid
   const vx = new Float32Array((nx + 1) * (nz + 1))
   const vz = new Float32Array((nx + 1) * (nz + 1))
   const vy = new Float32Array((nx + 1) * (nz + 1))
   for (let j = 0; j <= nz; j++)
     for (let i = 0; i <= nx; i++) {
       const k = j * (nx + 1) + i
-      const edge = i === 0 || j === 0 || i === nx || j === nz
-      const jx = edge ? 0 : (hash2(i, j, 1) - 0.5) * 0.5
-      const jz = edge ? 0 : (hash2(i, j, 2) - 0.5) * 0.5
-      vx[k] = x0 + i * cell + jx
-      vz[k] = z0 + j * cell + jz
+      ;[vx[k], vz[k]] = grid.at(i, j)
       vy[k] = ground.heightAt(vx[k], vz[k])
     }
   const pos: number[] = []
@@ -99,7 +114,8 @@ function faceKey(ground: Ground, x: number, z: number, y: number, ny: number, to
   if (ny < 0.74 || y > 20.5) {
     if (y > 21 && ny > 0.6) return 'rockLight'
     const patch = vnoise(x / 5, z / 5, 77)
-    if (ny > 0.5 && y > 3 && gullyness(x, z) > 0.55 && patch > 0.4) return 'grassShade' // moss and scrub in the gullies
+    if (ny > 0.4 && y > 1.5 && gullyness(x, z) > 0.45 && patch > 0.2) return 'grassShade' // moss and scrub in the gullies
+    if (y < 6 && gullyness(x, z) > 0.55 && patch > 0.5) return 'rockLight' // scree fans at the foot of the ravines
     return toward > 0.4 ? 'rockDark' : ny > 0.5 ? (patch < 0.3 ? 'rock' : patch > 0.8 ? 'rockDark' : 'rockLight') : 'rock'
   }
   if (streamDistance(x, z) < 1.0) return 'rock'
@@ -110,7 +126,7 @@ function faceKey(ground: Ground, x: number, z: number, y: number, ny: number, to
     const wet = gullyness(x, z)
     if (y > 20 && ny > 0.9) return 'rockLight'
     if (ny > 0.9) return wet > 0.35 || y < 8 ? (rnd < 0.6 ? 'grass' : 'grassShade') : rnd < 0.45 ? 'soil' : 'grassShade' // ridges are barer
-    if (wet > 0.6 && ny > 0.8) return 'grassShade' // gullies stay green on moderate slopes
+    if (wet > 0.5 && ny > 0.8) return rnd < 0.5 ? 'grass' : 'grassShade' // gullies stay green on moderate slopes
   }
   const dune = Math.hypot(x - SITES.weather.x, z - SITES.weather.z) < SITES.weather.footprint + 3.5
   if (dune && y < 3) return d < 11 ? 'sand' : 'grass'
@@ -121,7 +137,7 @@ function faceKey(ground: Ground, x: number, z: number, y: number, ny: number, to
 }
 
 /** Terrain material: palette ramp plus swash (wet sand, foam lace) and cliff strata lines. */
-export function terrainMaterial(mats: MaterialKit, shore: ShoreField): THREE.Material {
+export function terrainMaterial(mats: MaterialKit, shore: ShoreField, toSrc: { value: THREE.Matrix4 } = { value: new THREE.Matrix4() }): THREE.Material {
   const m = mats.toonPal({ swash: true }) as THREE.MeshLambertMaterial
   const base = m.onBeforeCompile
   const baseKey = m.customProgramCacheKey.bind(m)
@@ -129,6 +145,7 @@ export function terrainMaterial(mats: MaterialKit, shore: ShoreField): THREE.Mat
   m.onBeforeCompile = (shader, renderer) => {
     base.call(m, shader, renderer)
     shader.uniforms.uShore = { value: shore.texture }
+    shader.uniforms.uToSrc = toSrc
     shader.uniforms.uTimeT = clock.uTime
     shader.uniforms.uWetHi = U.sandWet
     shader.uniforms.uWetLo = ULo.sandWet
@@ -136,8 +153,8 @@ export function terrainMaterial(mats: MaterialKit, shore: ShoreField): THREE.Mat
     shader.uniforms.uStrataHi = U.rockDark
     shader.uniforms.uStrataLo = ULo.rockDark
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWP;\nuniform mat4 uToSrc;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = (uToSrc * modelMatrix * vec4(transformed, 1.0)).xyz;')
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
@@ -176,7 +193,7 @@ float sf = vWP.y / 1.5 + 3.0 * tNoise(vWP.xz * 0.22);
 float brk = step(0.62, tNoise(vec2(vWP.x + vWP.z, vWP.y * 0.7) * 0.45 + 7.0));
 float sline = 1.0 - smoothstep(0.4, 1.4, abs(fract(sf + 0.5) - 0.5) / max(fwidth(sf), 0.0001));
 vec3 strataCol = mix(uStrataLo, uStrataHi, ramp);
-outgoingLight = mix(outgoingLight, strataCol, sline * steep * brk * step(1.2, vWP.y) * 0.8);`,
+outgoingLight = mix(outgoingLight, strataCol, sline * steep * brk * step(1.2, vWP.y) * 0.35);`,
       )
   }
   return m

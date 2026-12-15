@@ -5,7 +5,7 @@ import { store, useUi } from '@/world/core/store'
 import styles from './LeftPanel.module.css'
 
 export default function LeftPanel() {
-  const { layout, phase, figure } = useUi()
+  const { layout, phase } = useUi()
   const phone = layout === 'phone'
   const [zoomed, setZoomed] = useState(false)
   // the engine sets data-zoomed on <html> once the block has faded out
@@ -20,19 +20,37 @@ export default function LeftPanel() {
   // focus returns to the résumé button only when this button opened the summit panel
   const button = useRef<HTMLAnchorElement>(null)
   const fromButton = useRef(false)
-  const gotFigure = useRef(false)
+  const opened = useRef(false)
+  const section = useRef<HTMLElement>(null)
   useEffect(() => {
     if (phase !== 'idle') {
-      if (figure === 'girl') gotFigure.current = true
+      if (fromButton.current) opened.current = true
       return
     }
-    if (gotFigure.current && fromButton.current) button.current?.focus()
-    gotFigure.current = false
-    fromButton.current = false
-  }, [phase, figure])
+    if (!opened.current) return
+    // the block may stay inert a little longer (inspect fade, zoom ease-back): retry each frame
+    let raf = 0
+    const t0 = performance.now()
+    const tryFocus = () => {
+      const a = document.activeElement
+      const idleFocus = !a || a === document.body || a === document.documentElement
+      if (!idleFocus || performance.now() - t0 > 5000) return finish() // the user moved on
+      if (section.current && !section.current.inert) {
+        button.current?.focus()
+        return finish()
+      }
+      raf = requestAnimationFrame(tryFocus)
+    }
+    const finish = () => {
+      opened.current = false
+      fromButton.current = false
+    }
+    raf = requestAnimationFrame(tryFocus)
+    return () => cancelAnimationFrame(raf)
+  }, [phase])
   const hidden = !phone && (zoomed || phase !== 'idle')
   return (
-    <section className={styles.left} data-layout={layout} aria-label="About" inert={hidden}>
+    <section ref={section} className={styles.left} data-layout={layout} aria-label="About" inert={hidden}>
       <div className={`${styles.inner} ${hidden ? styles.hide : ''}`}>
         <h1 className={styles.name}>
           <span>Krystelle</span> <span>Antonette</span> <span>M. Eledia</span>

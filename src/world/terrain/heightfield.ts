@@ -61,8 +61,31 @@ function streak(x: number, z: number): number {
 
 /** How wet a mountain spot is: 1 in a gully, 0 on a ridge. Zero off the mountain. Vegetation follows this. */
 export function gullyness(x: number, z: number): number {
-  return Math.max(0, Math.min(1, 1.9 - streak(x, z) * 2.2))
+  return Math.max(ravine(x, z), Math.max(0, Math.min(1, 1.9 - streak(x, z) * 2.2)))
 }
+
+// Back spurs (degrees around the summit, seen from above with +z = 90): strong ridges with ravines between them.
+const SPURS: [number, number][] = [[196, 9], [238, 12], [283, 8], [330, 11]] // centre, half width
+
+/** 0 on a spur crest, 1 on a ravine floor, only on the back of the mountain (zero toward the front). */
+function ravine(x: number, z: number): number {
+  const dx = x - PEAK_XZ.x
+  const dz = z - PEAK_XZ.z
+  const rp = Math.hypot(dx, dz) || 0.001
+  const bk = smooth(0.35, -0.35, (dx * SE.x + dz * SE.z) / rp)
+  if (bk <= 0) return 0
+  const th = (Math.atan2(dz, dx) * 180) / Math.PI + 360
+  let best = 0
+  for (let k = 0; k < SPURS.length; k++) {
+    const [c, w] = SPURS[k]
+    const t = th + 10 * Math.sin(rp * 0.16 + k * 2.1) + 7 * fbm2(x / 9, z / 9, 71 + k)
+    const d = Math.abs(((t - c + 540) % 360) - 180)
+    best = Math.max(best, Math.exp(-((d / (w * (1 + 0.25 * Math.sin(rp * 0.3 + k)))) ** 2)))
+  }
+  return (1 - best) * bk * smooth(2.5, 8, rp)
+}
+
+const KNOBS: [number, number, number, number][] = [[-29, -27, 14, 9], [-13, -34, 10, 7]] // rock knobs on the back shoulders: x, z, height, radius
 
 const BANDS: [number, number][] = [[0.2, 3.4], [0.36, 2.6], [0.52, 3.6], [0.68, 3.0], [0.84, 2.4]] // u centre, cliff height
 
@@ -79,11 +102,13 @@ function mountainRaw(x: number, z: number): number {
   const c = r > 0.001 ? Math.max(0, (dx * SE.x + dz * SE.z) / r) : 0
   const wob = 2.6 * fbm2(x / 8, z / 8, 21) + 1.6 * (ridged(x / 6, z / 6, 11) - 0.5)
   const ang = r > 0.001 ? fbm2(dx / r * 1.6 + 5, dz / r * 1.6, 61, 2) : 0 // spurs and bays in the outline
-  const reff = r * (1 + 0.4 * c + 1.1 * ang) + wob
+  const bkw = smooth(0.2, -0.5, c)
+  const reff = r * (1 + 0.4 * c + (1.1 + 0.5 * bkw) * ang) + wob
   const u = Math.min(1, (26 - reff) / 22)
   let h = u > 0 ? PEAK_TOP * (1 - Math.pow(1 - u, 1.6)) * smooth(0, 0.4, u) ** 2 : 0 // a gentle foot, then the climb
-  const w = smooth(0.05, 0.3, u) * (1 - smooth(0.88, 1.0, u))
+  const w = smooth(0.1, 0.4, u) * (1 - smooth(0.88, 1.0, u))
   h += (streak(x, z) - 0.62) * 19 * w
+  h *= 1 - 0.74 * ravine(x, z)
   for (let k = 0; k < BANDS.length; k++) {
     const [uc, a] = BANDS[k]
     const uw = u + 0.08 * fbm2(x / 10, z / 10, 41 + k)
@@ -96,7 +121,12 @@ function mountainRaw(x: number, z: number): number {
   const r2 = Math.hypot(x - SUMMIT2.x, z - SUMMIT2.z) + wob * 0.5
   h = Math.min(h, 19.6 + 0.6 * Math.max(0, r2 - 4)) // second summit stays below the first
   const h2 = (15 + 5.4 * smooth(6.2, 4.2, r2)) * (1 - smooth(5.5, 10, r2)) ** 2 // a rounded second summit, no cut-off edge
-  return Math.max(h, h2)
+  let hk = 0
+  for (const [kx, kz, kh, kr] of KNOBS) {
+    const rk = Math.hypot(x - kx, z - kz) + wob * 0.6
+    hk = Math.max(hk, kh * (1 - smooth(kr * 0.3, kr, rk)) ** 2 * (0.85 + 0.3 * vnoise(x / 3, z / 3, 83)))
+  }
+  return Math.max(h, h2, hk)
 }
 
 const pads: Pad[] = (Object.keys(SITES) as StructureId[]).map((id) => ({

@@ -37,7 +37,7 @@ export default function StructureMirror() {
       el.style.height = `${Math.max(r.h, 1)}px`
     })
     const desk = store.get().layout !== 'phone'
-    const STEM = 16
+    const STEM = 24 // at least 20 px of stem above the anchor dot
     const placed: { el: HTMLElement; id: string; x: number; y: number; w: number; h: number; ax: number; ay: number; shown: boolean }[] = []
     pTags.current.forEach((el, id) => {
       const r = bus.project?.(id as TargetId)

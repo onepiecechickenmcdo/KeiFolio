@@ -9,15 +9,14 @@ import { createFlatGround } from '../core/ground-stub.ts'
 import { store } from '../core/store.ts'
 import type { EnvironmentHandle, FigureHandle, Site, ShellsHandle, StructureHandle, ShellId, StructureId, TargetId, Tick, WorldApi, WorldCtx } from '../core/types.ts'
 import { createGround } from '../terrain/heightfield.ts'
-import * as terrainMod from '../terrain/index.ts'
-import { buildEnvironment } from '../terrain/index.ts'
+import { buildCut, buildEnvironment } from '../terrain/index.ts'
 import * as structuresMod from '../structures/index.ts'
 import { STRUCTURES, buildFurniture, buildShells } from '../structures/index.ts'
 
 // the summit figure is built by structures/girl.ts; code against FigureHandle until it is exported
 const buildGirl = (structuresMod as unknown as { buildGirl?: (ctx: WorldCtx, site: Site) => FigureHandle }).buildGirl
 // A's environment cut (terrain, water and slab sides of one rectangle); guarded until terrain/index.ts exports it
-const buildCut = (terrainMod as unknown as { buildCut?: (ctx: WorldCtx, cx: number, cz: number, halfX: number, halfZ: number, yaw: number) => EnvironmentHandle }).buildCut
+const LOGO_K = 2.2 // an inspected logo is drawn this much bigger so it reads on its sand tile
 const siteOf = (id: string): Site => (id === 'girl' ? GIRL_SITE : SITES[id as StructureId])
 import { bus } from './bus.ts'
 import type { PxRect } from './bus.ts'
@@ -26,6 +25,7 @@ import type { V3, View } from './frame.ts'
 import { createInspect, INSPECT_EL } from './inspect.ts'
 import { createOrbit, attachPointer, Z_MAX } from './orbit.ts'
 import { createPicker } from './picking.ts'
+import { TAG_ANCHOR } from './tagAnchors.ts'
 import { createPipeline, INSPECT_LAYER, MASK_LAYER } from './pipeline.ts'
 
 const PIXEL_CAP = 3.7e6
@@ -352,8 +352,11 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
           const piece = shells.inspectPiece(id)
           const wv = worldView()
           const dir = basis(wv.az, INSPECT_EL).dir
-          piece.root.position.copy(it.position)
-          piece.root.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(dir[0], dir[1], dir[2])) // face the camera
+          // stands upright on the sand, turned to face the camera, its base on the surface
+          const sand = Math.max(it.position.y, ctxRef.ground.heightAt(it.position.x, it.position.z))
+          piece.root.scale.setScalar(LOGO_K)
+          piece.root.position.set(it.position.x, sand + ((piece.bounds.max.y - piece.bounds.min.y) * LOGO_K) / 2 + 0.05, it.position.z)
+          piece.root.quaternion.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(dir[0], dir[2]))
           piece.root.updateMatrixWorld(true)
           scene.add(piece.root)
           shells.setHidden(id, true)
@@ -367,8 +370,7 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
           shells?.setHidden(id, false)
         },
         cutOpen: (key) => {
-          if (!buildCut) return []
-          // rectangle in world xz: structures use their tight bounds + 1.5 m, the girl 2.5 m, a logo 1.2 m
+          // rectangle in world xz: structures use their tight bounds + 1.5 m, the girl 2.5 m, a logo 2.5 m or more
           let cx = 0
           let cz = 0
           let hx = 0
@@ -377,9 +379,11 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
           if (key.startsWith('shell:')) {
             const it = shells?.items.find((i) => `shell:${i.id}` === key)
             if (!it) return []
-            ;[cx, cz, hx, hz] = [it.position.x, it.position.z, 1.2, 1.2]
+            const sz = shells!.inspectPiece(it.id).bounds.getSize(new THREE.Vector3())
+            const half = Math.max(2.5, (sz.x * LOGO_K) / 2 + 1.2)
+            ;[cx, cz, hx, hz] = [it.position.x, it.position.z, half, half]
           } else if (key === 'girl') {
-            ;[cx, cz, hx, hz] = [GIRL_SITE.x, GIRL_SITE.z, 2.5, 2.5]
+            ;[cx, cz, hx, hz] = [GIRL_SITE.x, GIRL_SITE.z, 3.6, 3.6]
             parent = handles.get(key)?.root ?? null
           } else {
             const tb = tight.get(key as StructureId)
@@ -466,6 +470,7 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
       triangles: { colour: noShadow.triangles, normal: 0, shadow: Math.max(0, c.triangles - noShadow.triangles) },
       shellsVisible,
       zoom: orbit.zoom,
+      anchorsPx: Object.fromEntries([...anchors].map(([id, a]) => [id, { site: project(worldView(), [siteOf(id).x, fy.get(id) ?? 0, siteOf(id).z]).map(Math.round), anchor: project(worldView(), a).map(Math.round), top: a }])),
       tight: Object.fromEntries([...tight].map(([id, b]) => [id, [b.min.toArray(), b.max.toArray()]])),
       fgView: inspect?.fgView() ?? null,
       bounds: Object.fromEntries([...handles].map(([id, h]) => [id, [h.bounds.min.toArray(), h.bounds.max.toArray(), siteOf(id).x, siteOf(id).z, siteOf(id).yaw]])),
@@ -723,22 +728,48 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
         for (const [id, h] of handles) {
           if (id === 'girl') continue // no tag, no ring
           const tb = new THREE.Box3()
-          let peak: THREE.Box3 | null = null
+          const parts: { b: THREE.Box3; v: number }[] = []
           h.root.traverse((o) => {
             const m = o as THREE.Mesh
             const mat = m.material as THREE.Material | undefined
             if (m.isMesh && m.layers.mask & 3 && mat && !mat.transparent && m.geometry) {
               const mb = new THREE.Box3().setFromObject(m)
               tb.union(mb)
-              if (!peak || mb.max.y > peak.max.y) peak = mb
+              const s0 = mb.getSize(new THREE.Vector3())
+              if (s0.x > 1 && s0.z > 1) parts.push({ b: mb, v: s0.x * s0.y * s0.z })
             }
           })
+          // the tag hangs from the structure's mass: the volume-weighted centre, at the top of the solid pieces within 3 m of it
+          // (so a lamp post, a mast or a crane does not drag it away from the roof)
+          let peak: THREE.Box3 | null = null
+          if (parts.length) {
+            let sx = 0
+            let sz = 0
+            let sv = 0
+            for (const p of parts) {
+              const pc = p.b.getCenter(new THREE.Vector3())
+              sx += pc.x * p.v
+              sz += pc.z * p.v
+              sv += p.v
+            }
+            const mx = sx / sv
+            const mz = sz / sv
+            let top = -Infinity
+            for (const p of parts) {
+              const pc = p.b.getCenter(new THREE.Vector3())
+              if (Math.hypot(pc.x - mx, pc.z - mz) < 3) top = Math.max(top, p.b.max.y)
+            }
+            if (top === -Infinity) top = Math.max(...parts.map((p) => p.b.max.y))
+            peak = new THREE.Box3(new THREE.Vector3(mx, top, mz), new THREE.Vector3(mx, top, mz))
+          }
           if (tb.isEmpty()) continue
           tight.set(id as StructureId, tb)
           if (peak) {
             const pc = (peak as THREE.Box3).getCenter(new THREE.Vector3())
             anchors.set(id as StructureId, [pc.x, (peak as THREE.Box3).max.y, pc.z])
           }
+          const fixed = TAG_ANCHOR[id as StructureId]
+          if (fixed) anchors.set(id as StructureId, siteToWorld(siteOf(id), fy.get(id) ?? 0, fixed))
           const c = tb.getCenter(new THREE.Vector3())
           const sz = tb.getSize(new THREE.Vector3())
           const rx = sz.x / 2 + 1

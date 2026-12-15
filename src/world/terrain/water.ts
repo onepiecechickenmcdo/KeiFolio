@@ -16,11 +16,13 @@ varying vec2 vW;
 varying vec3 vP;
 varying vec3 vN;
 varying vec2 vUv;
+uniform mat4 uToSrc; // identity on the island; a cut maps its flying frame back to the island so the pattern matches
 void main() {
   vec4 w = modelMatrix * vec4(position, 1.0);
-  vW = w.xz;
-  vP = w.xyz;
-  vN = normalize(mat3(modelMatrix) * normal);
+  vec4 s = uToSrc * w;
+  vW = s.xz;
+  vP = s.xyz;
+  vN = normalize(mat3(uToSrc) * mat3(modelMatrix) * normal);
   vUv = uv;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`
@@ -119,7 +121,7 @@ void main() {
 }`
 
 /** Shared water material factory: mode 0 sea top, 1 cut side, 2 stream ribbon. */
-export function waterMaterial(ctx: WorldCtx, shore: ShoreField, mode: number, speed = 0, fall = 0, aux = 0): THREE.ShaderMaterial {
+export function waterMaterial(ctx: WorldCtx, shore: ShoreField, mode: number, speed = 0, fall = 0, aux = 0, toSrc: { value: THREE.Matrix4 } = { value: new THREE.Matrix4() }): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     uniforms: {
       uMode: { value: mode },
@@ -134,6 +136,7 @@ export function waterMaterial(ctx: WorldCtx, shore: ShoreField, mode: number, sp
       uSpeed: { value: speed },
       uFall: { value: fall },
       uAux: { value: aux },
+      uToSrc: toSrc,
     },
     vertexShader: vert,
     fragmentShader: frag,

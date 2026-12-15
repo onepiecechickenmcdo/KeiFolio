@@ -447,6 +447,9 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       { x: -36, z: -14, n: 13 }, // foot left
       { x: -15, z: -8, n: 14 }, // ledge 1 shoulder
       { x: -15, z: -26, n: 13 }, // saddle
+      { x: -33, z: -29, n: 9 }, // scree fans below the back ravines
+      { x: -24, z: -35, n: 9 },
+      { x: -11, z: -36, n: 8 },
     ]
     for (const c of centres)
       for (let i = 0; i < c.n; i++) {
@@ -642,6 +645,18 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       const x = pp.x + Math.cos(a) * r
       const z = pp.z + Math.sin(a) * r
       if (dist(x, z) < 3 || h(x, z) < 0.4 || slope(x, z) > 1.6 || !clear(x, z, { zone: 2.5, path: 2, stream: 1.8 }) || !grid.ok(x, z, 1.5)) continue
+      grid.add(x, z, 1.8)
+      plan.bamboo.push(item(x, z, 0.9 + rng() * 0.4, rng() * 6.28))
+    }
+    // and in the back ravines, where it is wettest
+    guard = 0
+    const bamboo0 = plan.bamboo.length
+    while (plan.bamboo.length < bamboo0 + 3 && guard++ < 6000) {
+      const a = Math.PI * (1.05 + rng() * 0.95)
+      const r = 6 + rng() * 12
+      const x = PEAK.x + Math.cos(a) * r
+      const z = PEAK.z + Math.sin(a) * r
+      if (gullyness(x, z) < 0.75 || h(x, z) < 1.5 || h(x, z) > 9 || slope(x, z) > 1.5 || dist(x, z) < 3 || !clear(x, z, { zone: 2.5, path: 2, stream: 1.8 }) || !grid.ok(x, z, 1.5)) continue
       grid.add(x, z, 1.8)
       plan.bamboo.push(item(x, z, 0.9 + rng() * 0.4, rng() * 6.28))
     }
