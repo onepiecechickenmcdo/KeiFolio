@@ -1,5 +1,11 @@
 import type { StructureId } from '../world/core/types.ts'
 
+/** A screenshot in public/projects/<structure id>/ */
+export interface Shot {
+  src: string
+  alt: string
+}
+
 export interface ProjectCopy {
   index: string
   kicker: string
@@ -10,6 +16,8 @@ export interface ProjectCopy {
   type?: string
   stack?: string
   status?: 'in progress'
+  /** 1 to 3 screenshots, shown at the top of the panel */
+  shots?: readonly Shot[]
 }
 
 /** Panel copy only (names live in structures.ts). */
@@ -51,6 +59,11 @@ export const PROJECTS: Record<StructureId, ProjectCopy> = {
       'xUnit tests cover 12 registration scenarios, plus rule exclusions, location filters and ordering.',
     ],
     role: 'Rules engine and tests',
+    shots: [
+      { src: '/projects/stall/1-home.jpg', alt: 'AsikaGo home page: Register your business. Skip the runaround.' },
+      { src: '/projects/stall/2-sign-in.jpg', alt: 'AsikaGo sign-in page with the five steps from Point A to a registered business.' },
+      { src: '/projects/stall/3-describe.jpg', alt: 'AsikaGo form where an owner describes their business in English, Tagalog or Taglish, typed or spoken.' },
+    ],
     type: 'Academic',
     stack: 'C# · xUnit',
   },
@@ -69,12 +82,11 @@ export const PROJECTS: Record<StructureId, ProjectCopy> = {
     role: 'Agents and tests, team of 3',
     type: 'Hackathon',
     stack: 'Python · Tavily · Bifrost',
+    shots: [
+      { src: '/projects/weather/1-home.jpg', alt: 'Assay home page: Know what your research agent does when the web lies, beside a run receipt.' },
+      { src: '/projects/weather/2-briefing.jpg', alt: 'Assay Briefing Agent: a brief split into verified, uncertain and not found, with its run receipt open.' },
+      { src: '/projects/weather/3-results.jpg', alt: 'Assay benchmark results comparing two agents on accuracy, cost, trap resistance and honesty.' },
+    ],
   },
   firstaid: { index: '05 / 05', kicker: 'FIRST-AID HUT', title: 'Medical-AI project', status: 'in progress' },
 }
-
-/** The summit figure's panel (name and index label live in structures.ts GIRL_INFO). */
-export const SUMMIT = {
-  tagline: 'I build AI that shows its work: checked claims, honest sources, tests that fail loudly.',
-  about: 'Aspiring AI/ML engineer. Computer Science at the Polytechnic University of the Philippines, currently working on a medical-AI project.',
-} as const

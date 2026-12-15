@@ -10,10 +10,10 @@ import { zoneClearance } from './scatter.ts'
 
 const env = buildEnvironment(fakeCtx())
 const T: Record<string, number> = {
-  palms: 34, palmettos: 16, bushes: 55, hardyTrees: 10, tufts: 350, duneGrass: 95, flowers: 110,
-  pebbles: 160, stones: 55, boulders: 40, outcropRocks: 24, outcropClusters: 6, seaStacks: 5, stackArches: 1,
+  palms: 29, palmettos: 14, bushes: 47, hardyTrees: 9, tufts: 298, duneGrass: 81, flowers: 94,
+  pebbles: 136, stones: 47, boulders: 40, outcropRocks: 24, outcropClusters: 6, seaStacks: 5, stackArches: 1,
   stackCaps: 2, stackNests: 1, tidePools: 3, crabs: 1, driftwood: 5, cairns: 5, cave: 1, flyingGulls: 7,
-  walkers: 12, beachPeople: 8, swimmers: 2, jettyFishers: 1, goats: 3, sailboats: 1, bangkas: 1, bangkaFishers: 2,
+  walkers: 17, beachPeople: 8, swimmers: 2, jettyFishers: 1, goats: 3, sailboats: 1, bangkas: 1, bangkaFishers: 2,
   kayaks: 2, laneBuoys: 4, mooringBuoys: 1, sprayPuffs: 6,
 }
 

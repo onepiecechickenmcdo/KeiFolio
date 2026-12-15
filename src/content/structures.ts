@@ -18,7 +18,7 @@ export const STRUCTURE_INFO: Record<StructureId, StructureInfo> = {
 }
 
 /** Owner addition: the figure on the summit. Not a project: no tag, not in ORDER. Panel copy lives in content/projects.ts. */
-export const GIRL_INFO = { index: '06 · THE SUMMIT', name: 'Krystelle Antonette M. Eledia', aria: 'Krystelle Antonette M. Eledia, on the summit. Open profile.' } as const
+export const GIRL_INFO = { index: '06 · ABOUT ME', name: 'Krystelle Antonette M. Eledia', aria: 'Krystelle Antonette M. Eledia, on the summit. Open profile.' } as const
 
 export const ORDER: StructureId[] = ['ferry', 'lifeguard', 'stall', 'weather', 'firstaid']
 

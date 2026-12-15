@@ -6,11 +6,11 @@ export type StructureId = 'ferry' | 'lifeguard' | 'stall' | 'weather' | 'firstai
 export type ShellId =
   | 'python' | 'typescript' | 'dotnet' | 'dart' | 'flutter' | 'fastapi' | 'react'
   | 'nextjs' | 'threejs' | 'postgresql' | 'pytest' | 'git' | 'githubactions' | 'blender'
-export type TargetId = StructureId | 'girl' | `shell:${ShellId}`
+export type TargetId = StructureId | FigureId | `shell:${ShellId}`
 /** Values accepted by ?solo= */
 export type SoloId = StructureId | 'shells' | 'girl'
 /** Owner addition: the figure on the summit, inspectable like a structure but not a project. */
-export type FigureId = 'girl'
+export type FigureId = 'girl' | 'bottle'
 
 export interface Ground {
   size: number // slab side, 120

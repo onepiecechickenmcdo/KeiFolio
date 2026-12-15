@@ -8,7 +8,7 @@ import styles from './ProjectPanel.module.css'
 const OPEN_TO_FOCUS_MS = 420 // panel starts at 380 ms, focus lands at 800 ms
 
 /** Shared dialog: focus, announce, history, focus trap, swipe-down sheet. Used by project and tech-stack panels. */
-export default function PanelShell({ active, title, index, small, children }: { active: boolean; title: string; index: ReactNode; small?: boolean; children: ReactNode }) {
+export default function PanelShell({ active, title, index, small, media, children }: { active: boolean; title: string; index: ReactNode; small?: boolean; media?: ReactNode; children: ReactNode }) {
   const { phase, layout, reducedMotion } = useUi()
   const shown = active && (phase === 'open' || phase === 'closing')
   const closing = phase === 'closing'
@@ -132,6 +132,7 @@ export default function PanelShell({ active, title, index, small, children }: { 
               BACK
             </button>
           </div>
+          {media}
           <h2 id="panel-title" ref={h2} tabIndex={-1} className={styles.title}>
             {p}
           </h2>

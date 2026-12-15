@@ -34,7 +34,7 @@ export default function Corners() {
   const verb = touch ? 'TAP' : 'CLICK'
   const inspecting = phase !== 'idle'
   const h: string | null = hover
-  const hovered = h === 'girl' ? { label: 'THE SUMMIT' } : h !== null && !h.startsWith('shell:') ? STRUCTURE_INFO[h as StructureId] : null
+  const hovered = h === 'girl' ? { label: 'ABOUT ME' } : h === 'bottle' ? { label: 'MESSAGE IN A BOTTLE' } : h !== null && !h.startsWith('shell:') ? STRUCTURE_INFO[h as StructureId] : null
   const hint = inspecting
     ? touch
       ? 'DRAG TO TILT · SWIPE DOWN TO CLOSE'
@@ -48,9 +48,29 @@ export default function Corners() {
       <p className={styles.hint} hidden={layout === 'phone' && inspecting}>
         {hint}
       </p>
-      <p className={styles.readout} aria-hidden="true">
-        {readout(reducedMotion ? FROZEN_T : t)}
-      </p>
+      <div className={styles.readout}>
+        <p aria-hidden="true">{readout(reducedMotion ? FROZEN_T : t)}</p>
+        <button
+          type="button"
+          className={styles.compass}
+          onClick={() => window.dispatchEvent(new Event('island:reset-world'))}
+          aria-label="Compass. Reset the view"
+          title="Reset the view"
+          hidden={inspecting}
+        >
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="22.5" className={styles.dial} />
+            <g className={styles.needle}>
+              <path d="M24 7 L28 24 L20 24 Z" className={styles.north} />
+              <path d="M24 41 L20 24 L28 24 Z" className={styles.south} />
+              <text x="24" y="6.2" textAnchor="middle">
+                N
+              </text>
+            </g>
+            <circle cx="24" cy="24" r="1.6" className={styles.hub} />
+          </svg>
+        </button>
+      </div>
     </div>
   )
 }

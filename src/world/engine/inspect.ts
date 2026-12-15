@@ -175,7 +175,7 @@ export function createInspect(d: InspectDeps) {
       base = computeBase(id)
       const h = d.handles.get(id)!
       swapLayers(h.root, true)
-      store.set(id === 'girl' ? { phase: 'opening', target: null, shell: null, figure: 'girl', hover: null } : { phase: 'opening', target: id as never, shell: null, figure: null, hover: null })
+      store.set(id === 'girl' || id === 'bottle' ? { phase: 'opening', target: null, shell: null, figure: id, hover: null } : { phase: 'opening', target: id as never, shell: null, figure: null, hover: null })
       apply(timeline('open', 0, d.reduced()))
     },
     openShell(id: ShellId, nowMs: number) {

@@ -144,8 +144,9 @@
   margin: 10px 0 0;
   font-size: 36px;
   line-height: 0.95;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 .title:focus {
@@ -314,6 +315,162 @@
   }
   .button:hover,
   .button:active {
+    transform: none;
+  }
+}
+
+/* About me: the story block mirrors the panel on the left side of the girl */
+.left {
+  top: 96px;
+  left: 32px;
+  width: 340px;
+  max-height: calc(100vh - 168px);
+}
+.inLeft {
+  animation: in-left 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.outLeft {
+  opacity: 0;
+  animation: out-left 180ms ease;
+}
+@keyframes in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+@keyframes out-left {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inLeft,
+  .outLeft {
+    animation: none;
+  }
+}
+.sec {
+  margin: 16px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+}
+.left .sec:first-of-type {
+  margin-top: 14px;
+}
+.sec p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-mid);
+}
+.lab {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  color: var(--label);
+}
+.stack {
+  margin: 4px 0 0;
+}
+.stack > div {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  margin-top: 10px;
+}
+.stack dt {
+  font-size: 10.5px;
+  line-height: 24px;
+  letter-spacing: 0.09em;
+  color: var(--label);
+}
+.stack dd,
+.stack ul {
+  margin: 0;
+  padding: 0;
+}
+.stack ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px 0 7px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  font-size: 12.5px;
+  color: var(--ink);
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.chip svg {
+  width: 13px;
+  height: 13px;
+  fill: var(--ink);
+  transition: fill 150ms ease;
+}
+.chip:hover {
+  background: white;
+  border-color: var(--ink);
+}
+.chip:hover svg {
+  fill: var(--c);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.links a:not(.cta) {
+  font-size: 14px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+.links a:not(.cta):hover {
+  text-decoration-color: var(--ink);
+}
+.links a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.cta {
+  margin-left: auto;
+  padding: 11px 14px;
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform 150ms ease;
+}
+.cta:hover {
+  transform: translateY(-1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .chip svg,
+  .cta {
+    transition: none;
+  }
+  .cta:hover {
     transform: none;
   }
 }

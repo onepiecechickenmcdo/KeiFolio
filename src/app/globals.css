@@ -14,7 +14,8 @@
   --mustard: #e2b13c;
   --night: #262626;
   --night-ink: #e8e8e8;
-  --mono: ui-monospace, Menlo, Consolas, "Cascadia Mono", monospace;
+  --sans: var(--font-sans), system-ui, sans-serif;
+  --display: var(--font-display), var(--font-sans), system-ui, sans-serif;
   --ease: ease;
 }
 
@@ -25,7 +26,7 @@ body {
   overflow: hidden;
   background: var(--ground);
   color: var(--ink);
-  font-family: var(--mono);
+  font-family: var(--sans);
 }
 
 .sr-only {

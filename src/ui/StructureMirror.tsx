@@ -140,14 +140,14 @@ export default function StructureMirror() {
             onBlur={() => blurHover(id)}
           />
         ))}
-        {(['girl'] as const).map((id) => (
+        {(['girl', 'bottle'] as const).map((id) => (
         <button
           ref={setBox(id)}
           type="button"
           key={id}
           data-mirror={id}
           className={styles.box}
-          aria-label={GIRL_INFO.aria}
+          aria-label={id === 'girl' ? GIRL_INFO.aria : 'A message in a bottle on the beach. Open contact links.'}
           onClick={() => store.requestOpenFigure(id)}
           onFocus={() => focusHover(id as TargetId)}
           onBlur={() => blurHover(id as TargetId)}
@@ -192,6 +192,17 @@ export default function StructureMirror() {
           </span>
         </div>
       ))}
+      <div
+        ref={(el) => {
+          if (el) pTags.current.set('bottle', el)
+          else pTags.current.delete('bottle')
+        }}
+        className={styles.ptag}
+        data-show={phase === 'idle' ? 'true' : 'false'}
+        aria-hidden="true"
+      >
+        <span className={styles.bob}>SAY HELLO</span>
+      </div>
       {phase === 'open' && (
         <button type="button" className={styles.reset} onClick={() => window.dispatchEvent(new Event('island:reset-view'))}>
           Reset view <kbd>R</kbd>

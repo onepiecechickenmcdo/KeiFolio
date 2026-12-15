@@ -4,10 +4,11 @@ import { NO_OUTLINE, PICK, WORLD } from '../core/layers.ts'
 import { leftPanelBox, STRIP_H, inspectBox } from '../core/layout.ts'
 import { mats, uWindDir } from '../core/materials.ts'
 import { U } from '../core/palette.ts'
-import { GIRL_SITE, SITES, SLAB } from '../core/sites.ts'
+import { BOTTLE_SITE, GIRL_SITE, SITES, SLAB } from '../core/sites.ts'
+import { buildBottle } from '../structures/bottle.ts'
 import { createFlatGround } from '../core/ground-stub.ts'
 import { store } from '../core/store.ts'
-import type { EnvironmentHandle, FigureHandle, Site, ShellsHandle, StructureHandle, ShellId, StructureId, TargetId, Tick, WorldApi, WorldCtx } from '../core/types.ts'
+import type { EnvironmentHandle, FigureHandle, FigureId, Site, ShellsHandle, StructureHandle, ShellId, StructureId, TargetId, Tick, WorldApi, WorldCtx } from '../core/types.ts'
 import { createGround } from '../terrain/heightfield.ts'
 import { buildCut, buildEnvironment } from '../terrain/index.ts'
 import * as structuresMod from '../structures/index.ts'
@@ -17,7 +18,7 @@ import { STRUCTURES, buildFurniture, buildShells } from '../structures/index.ts'
 const buildGirl = (structuresMod as unknown as { buildGirl?: (ctx: WorldCtx, site: Site) => FigureHandle }).buildGirl
 // A's environment cut (terrain, water and slab sides of one rectangle); guarded until terrain/index.ts exports it
 const LOGO_K = 2.2 // an inspected logo is drawn this much bigger so it reads on its sand tile
-const siteOf = (id: string): Site => (id === 'girl' ? GIRL_SITE : SITES[id as StructureId])
+const siteOf = (id: string): Site => (id === 'girl' ? GIRL_SITE : id === 'bottle' ? BOTTLE_SITE : SITES[id as StructureId])
 import { bus } from './bus.ts'
 import type { PxRect } from './bus.ts'
 import { basis, boxCorners, DEG, extents, fitWorld, frustum, project, restLocal, siteToWorld, terrainOccludes } from './frame.ts'
@@ -141,6 +142,7 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
   let shellAz = 12 * DEG // set from the row's long axis
   let lastSig = ''
   let zoomFade = -1
+  let compassDeg = NaN
 
   /** the unzoomed world view (fit at the current angles) and the slab extents it was made from */
   const baseWorld = () => {
@@ -382,8 +384,9 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
             const sz = shells!.inspectPiece(it.id).bounds.getSize(new THREE.Vector3())
             const half = Math.max(2.5, (sz.x * LOGO_K) / 2 + 1.2)
             ;[cx, cz, hx, hz] = [it.position.x, it.position.z, half, half]
-          } else if (key === 'girl') {
-            ;[cx, cz, hx, hz] = [GIRL_SITE.x, GIRL_SITE.z, 3.6, 3.6]
+          } else if (key === 'girl' || key === 'bottle') {
+            const fs = siteOf(key)
+            ;[cx, cz, hx, hz] = key === 'girl' ? [fs.x, fs.z, 2.3, 2.3] : [fs.x, fs.z, 2.2, 2.2] // the summit is flat out to 2.4 m: a short slab, not a pillar
             parent = handles.get(key)?.root ?? null
           } else {
             const tb = tight.get(key as StructureId)
@@ -535,6 +538,13 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
     if (fade !== zoomFade) {
       zoomFade = fade
       root.style.setProperty('--zoom-fade', String(fade))
+    }
+    // the compass needle: where world north (-z) points on screen, clockwise from straight up
+    const caz = orbit.az * DEG
+    const north = Math.round((Math.atan2(Math.sin(caz), Math.cos(caz) * Math.sin(orbit.el * DEG)) * 180) / Math.PI)
+    if (north !== compassDeg) {
+      compassDeg = north
+      root.style.setProperty('--compass', `${north}deg`)
     }
     if (fade < 0.05) root.dataset.zoomed = '1'
     else if (fade > 0.15) delete root.dataset.zoomed
@@ -733,10 +743,21 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
           disposers.push(gh.dispose)
           handles.set('girl', gh)
         }
+        {
+          const bh = timed('bottle', () => buildBottle(ctxRef, BOTTLE_SITE))
+          const by = ctxRef.ground.heightAt(BOTTLE_SITE.x, BOTTLE_SITE.z)
+          fy.set('bottle', by)
+          bh.root.position.set(BOTTLE_SITE.x, by, BOTTLE_SITE.z)
+          bh.root.rotation.y = BOTTLE_SITE.yaw
+          scene.add(bh.root)
+          addTick(bh.update)
+          disposers.push(bh.dispose)
+          handles.set('bottle', bh)
+        }
         // tight bounds of what is actually drawn (the declared `bounds` is a loose zone box)
         scene.updateMatrixWorld(true)
         for (const [id, h] of handles) {
-          if (id === 'girl') continue // no tag, no ring
+          if (id === 'girl' || id === 'bottle') continue // no project tag, no ring
           const tb = new THREE.Box3()
           const parts: { b: THREE.Box3; v: number }[] = []
           h.root.traverse((o) => {
@@ -862,9 +883,9 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
     }
   }
   /** requestOpenFigure: from the résumé button fly up to the summit first; from her own mirror button just open */
-  const openFigure = (id: 'girl') => {
+  const openFigure = (id: FigureId) => {
     if (solo || !inspect || !ready || !handles.has(id) || inspect.active || flightAt) return
-    if (document.activeElement?.getAttribute('data-mirror') === id) return open(id)
+    if (id !== 'girl' || document.activeElement?.getAttribute('data-mirror') === id) return open(id)
     const b = baseWorld()
     returnTo = { ...orbit.target }
     const [p1x, p1y] = project(b.v, [GIRL_SITE.x, (fy.get(id) ?? 0) + 1.5, GIRL_SITE.z])
@@ -1042,6 +1063,13 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
     requestRender()
   }
   window.addEventListener('island:reset-view', onReset) // the panel's reset-view button
+  const onResetWorld = () => {
+    if (store.get().phase !== 'idle') return
+    orbit.reset()
+    lastSig = ''
+    requestRender()
+  }
+  window.addEventListener('island:reset-world', onResetWorld) // the compass
 
   const offRequest = store.onRequest((r) => (r.type === 'open' ? open(r.id) : r.type === 'openShell' ? openShell(r.id) : r.type === 'openFigure' ? openFigure(r.id) : close()))
   const offStore = store.subscribe(() => {
@@ -1109,6 +1137,7 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
       cancelAnimationFrame(onDemand)
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('island:reset-view', onReset)
+      window.removeEventListener('island:reset-world', onResetWorld)
       document.removeEventListener('visibilitychange', onVis)
       canvas.removeEventListener('wheel', onWheel)
       canvas.removeEventListener('contextmenu', onContext)
@@ -1118,6 +1147,7 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
       detachPointer()
       delete document.documentElement.dataset.zoomed
       document.documentElement.style.removeProperty('--zoom-fade')
+      document.documentElement.style.removeProperty('--compass')
       offRequest()
       offStore()
       ro.disconnect()

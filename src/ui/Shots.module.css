@@ -1,0 +1,72 @@
+.shots {
+  margin: 14px 0 0;
+}
+.frame {
+  border: 1px solid var(--ink);
+  background: white;
+  padding: 5px;
+  touch-action: pan-y; /* sideways swipes change the picture */
+  user-select: none;
+}
+.frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.95; /* the screenshots are wide browser captures */
+  object-fit: cover;
+  object-position: top;
+  background: var(--ground);
+  animation: fade 220ms ease;
+}
+@keyframes fade {
+  from {
+    opacity: 0.4;
+  }
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.bar button {
+  min-width: 32px;
+  min-height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+.bar button:hover {
+  background: white;
+}
+.bar button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.dots {
+  display: flex;
+  gap: 6px;
+}
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+  box-sizing: border-box;
+}
+.dots i.on {
+  background: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame img {
+    animation: none;
+  }
+  .bar button {
+    transition: none;
+  }
+}

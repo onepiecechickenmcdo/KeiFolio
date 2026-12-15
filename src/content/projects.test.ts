@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { PROJECTS, SUMMIT } from './projects.ts'
+import { PROJECTS } from './projects.ts'
+import { ABOUT, CONTACT, STACK } from './about.ts'
 import { ORDER, STRUCTURE_INFO } from './structures.ts'
 
 test('every structure has copy, titles match structures.ts', () => {
@@ -40,8 +41,8 @@ test('medical has only a status', () => {
   assert.ok(index && kicker && title)
 })
 
-test('summit copy is exact and clean', () => {
-  assert.equal(SUMMIT.tagline, 'I build AI that shows its work: checked claims, honest sources, tests that fail loudly.')
-  assert.equal(SUMMIT.about, 'Aspiring AI/ML engineer. Computer Science at the Polytechnic University of the Philippines, currently working on a medical-AI project.')
-  assert.doesNotMatch(JSON.stringify(SUMMIT), /—|https?:|backend|passionate|innovative|cutting-edge|seamless|robust|leverage|journey|explore/i)
+test('about copy is clean and every stack tool has a logo', () => {
+  assert.doesNotMatch(JSON.stringify(ABOUT), /—|passionate|innovative|cutting-edge|seamless|robust|leverage|journey/i)
+  for (const g of STACK) for (const t of g.tools) assert.ok(t.name && t.path && /^[0-9A-F]{6}$/i.test(t.hex), t.id)
+  for (const c of CONTACT) assert.match(c.href, /^(https:|mailto:)/)
 })

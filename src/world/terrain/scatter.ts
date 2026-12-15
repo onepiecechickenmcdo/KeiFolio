@@ -496,7 +496,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       }
     }
     let guard = 0
-    while (plan.stones.length < 55 && guard++ < 4000) {
+    while (plan.stones.length < 47 && guard++ < 4000) {
       const shore = rng() < 0.45
       // inland stones sit along a path edge or a stream bank, or at a cliff foot; shore stones sit at the waterline
       const inland = (): { x: number; z: number } => {
@@ -533,7 +533,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     }
     // Loose pebbles on the beach and along path edges up to 210.
     guard = 0
-    while (plan.pebbles.length < 168 && guard++ < 6000) {
+    while (plan.pebbles.length < 143 && guard++ < 6000) {
       // loose pebbles drift in around the driftwood, the stones and the path edge, never evenly sprinkled
       const beach = rng() < 0.6
       const anchors = [...plan.driftwood, ...plan.stones]
@@ -570,7 +570,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       plan.palms.push(item(x, z, (l.front ? 0.8 : 1) * (0.85 + rng() * 0.5), l.yaw + (rng() - 0.5) * 0.6, (rng() * 2) | 0))
     }
     let guard = 0
-    while (plan.palms.length < 29 && guard++ < 300) {
+    while (plan.palms.length < 25 && guard++ < 300) {
       const c = tryPlace(rng, 80, anywhere(rng), palmOk, 0.5)
       if (!c) continue
       add(c.x, c.z)
@@ -581,7 +581,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       }
     }
     guard = 0
-    while (plan.palms.length < 34 && guard++ < 200) {
+    while (plan.palms.length < 29 && guard++ < 200) {
       const c = tryPlace(rng, 120, anywhere(rng), palmOk, 1.7)
       if (c) add(c.x, c.z)
     }
@@ -591,7 +591,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       { x: -2, z: -3 }, // lookout path foot
       { x: SITES.stall.x - 12, z: SITES.stall.z + 4 },
     ]
-    for (let i = 0; i < 40 && plan.palmettos.length < 18; i++) {
+    for (let i = 0; i < 40 && plan.palmettos.length < 15; i++) {
       const hub = hubs[i % hubs.length]
       const q = tryPlace(rng, 60, around(rng, hub.x, hub.z, 0, 7), (x, z) => dist(x, z) > 5 && slope(x, z) < 0.9 && clear(x, z, { zone: 1.5, path: 1.7 }), 0.8)
       if (q) plan.palmettos.push(item(q.x, q.z, 0.85 + rng() * 0.5, rng() * 6.28))
@@ -607,7 +607,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     // Canopy trees (talisay, narra): beside the stream and in the moist gullies of the lower mountain, never on bare ridges.
     guard = 0
     const SL = polyLength(STREAM)
-    while (plan.trees.length < 13 && guard++ < 30000) {
+    while (plan.trees.length < 11 && guard++ < 30000) {
       let x: number
       let z: number
       if (guard % 2) {
@@ -628,7 +628,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     }
     // Banana clumps: damp ground low on the stream, and a pair by the first-aid post yard
     guard = 0
-    while (plan.bananas.length < 8 && guard++ < 6000) {
+    while (plan.bananas.length < 7 && guard++ < 6000) {
       const q = polyAt(STREAM, 14 + rng() * (SL - 22))
       const sd = rng() < 0.5 ? -1 : 1
       const off = 2.2 + rng() * 5
@@ -650,20 +650,8 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       grid.add(x, z, 1.8)
       plan.bamboo.push(item(x, z, 0.9 + rng() * 0.4, rng() * 6.28))
     }
-    // and in the back ravines, where it is wettest
     guard = 0
-    const bamboo0 = plan.bamboo.length
-    while (plan.bamboo.length < bamboo0 + 3 && guard++ < 6000) {
-      const a = Math.PI * (1.05 + rng() * 0.95)
-      const r = 6 + rng() * 12
-      const x = PEAK.x + Math.cos(a) * r
-      const z = PEAK.z + Math.sin(a) * r
-      if (gullyness(x, z) < 0.75 || h(x, z) < 1.5 || h(x, z) > 9 || slope(x, z) > 1.5 || dist(x, z) < 3 || !clear(x, z, { zone: 2.5, path: 2, stream: 1.8 }) || !grid.ok(x, z, 1.5)) continue
-      grid.add(x, z, 1.8)
-      plan.bamboo.push(item(x, z, 0.9 + rng() * 0.4, rng() * 6.28))
-    }
-    guard = 0
-    while (plan.bushes.length < 66 && guard++ < 24000) {
+    while (plan.bushes.length < 56 && guard++ < 24000) {
       const mode = guard % 4
       let p: { x: number; z: number }
       if (mode === 0) {
@@ -695,7 +683,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     let guard = 0
     // denser around rocks
     const rocks = [...plan.boulders, ...plan.stones].filter((r) => dist(r.x, r.z) > 4)
-    while (plan.tufts.length < 125 && rocks.length && guard++ < 3000) {
+    while (plan.tufts.length < 106 && rocks.length && guard++ < 3000) {
       const r = rocks[(rng() * rocks.length) | 0]
       const a = rng() * 6.28
       const rr = r.s + 0.4 + rng() * 1.2
@@ -707,7 +695,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       }
     }
     guard = 0
-    while (plan.tufts.length < 340 && guard++ < 20000) {
+    while (plan.tufts.length < 289 && guard++ < 20000) {
       const x = -52 + rng() * 100
       const z = -50 + rng() * 100
       if (!okG(x, z) || (h(x, z) > 3 && gullyness(x, z) < 0.4)) continue // ridges stay bare
@@ -720,7 +708,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     }
     guard = 0
     const dunes = [{ x: SITES.weather.x, z: SITES.weather.z, r0: SITES.weather.footprint + 1.5, r1: 17 }]
-    while (plan.dune.length < 97 && guard++ < 9000) {
+    while (plan.dune.length < 82 && guard++ < 9000) {
       const p = rng() < 0.45 ? around(rng, dunes[0].x, dunes[0].z, dunes[0].r0, dunes[0].r1)() : coastPoint(-180 + rng() * 360, 3.6 + rng() * 2.6)
       const d0 = dist(p.x, p.z)
       if (d0 < 3 || d0 > 11 || slope(p.x, p.z) > 0.5 || !clear(p.x, p.z, { zone: 1.4, path: 1.4, shell: 1.6 }) || !grid.ok(p.x, p.z, 0.35)) continue
@@ -734,7 +722,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       ...[2, 4, 6, 8].map((s) => polyAt(PATH[1], s * 3.2)),
       ...[2, 4, 6, 9].map((s) => polyAt(PATH[0], s * 5)),
     ]
-    while (plan.flowers.length < 113 && guard++ < 3000) {
+    while (plan.flowers.length < 96 && guard++ < 3000) {
       const hub = hubs[(rng() * hubs.length) | 0]
       const base = around(rng, hub.x, hub.z, 1.5, 3.2)()
       if (!okG(base.x, base.z) && !(dist(base.x, base.z) > 3.5 && clear(base.x, base.z, { zone: 1.4, path: 1.4, stream: 1.0, shell: 1.2 }))) continue
@@ -749,7 +737,7 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
     }
   }
 
-  // ---- Walkers: 12 on routes that keep 3.2 m off every zone.
+  // ---- Walkers: 12 on routes that keep 3.2 m off every zone, plus 6 wanderers.
   {
     const rng = rngOf(139)
     const free = (x: number, z: number) => fineSlope(x, z) < 0.35 && dist(x, z) > 0.5 && zoneClearance(x, z) > 3.4 && lookoutD(x, z) > 3 && streamDistance(x, z) > 1.2 && shellClearance(x, z) > 1.3
@@ -799,6 +787,31 @@ export function buildPlan(ground: Ground, rngOf: (seed: number) => () => number)
       const len = polyLengthPts(pts)
       plan.walkers.push({ pts, len, speed: 0.7 + rng() * 0.3, s0: rng() * len, swing: 0.35 + i * 0 })
     })
+    // wanderers (6): people strolling with nowhere to be, a slow 1 m-step meander over open flat ground, around trees and rocks
+    const starts: [number, number][] = []
+    for (let guard = 0; starts.length < 6 && guard < 4000; guard++) {
+      let x = -40 + rng() * 85
+      let z = -40 + rng() * 78
+      if (!free(x, z) || !grid.ok(x, z, 0.5) || starts.some((s) => Math.hypot(s[0] - x, s[1] - z) < 7)) continue
+      const pts: [number, number][] = [[x, z]]
+      let hd = rng() * 6.283
+      for (let k = 0; k < 24 && pts.length < 16; k++) {
+        hd += (rng() - 0.5) * 1.4
+        const nx = x + Math.cos(hd)
+        const nz = z + Math.sin(hd)
+        if (!free(nx, nz) || !grid.ok(nx, nz, 0.5)) {
+          hd += 1.6 + rng() // blocked: turn away and try again
+          continue
+        }
+        x = nx
+        z = nz
+        pts.push([x, z])
+      }
+      const len = polyLengthPts(pts)
+      if (len < 8) continue
+      starts.push(pts[0])
+      plan.walkers.push({ pts, len, speed: 0.4 + rng() * 0.25, s0: rng() * len, swing: 0.35 })
+    }
   }
 
   // ---- Goats (3) on the ledges.

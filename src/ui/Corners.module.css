@@ -23,8 +23,70 @@
 }
 .readout {
   right: var(--inset);
+  display: flex;
+  align-items: center;
+  gap: 14px;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
+}
+.readout p {
+  margin: 0;
+}
+.compass {
+  pointer-events: auto;
+  width: 52px;
+  height: 52px;
+  margin: -16px 0; /* sits on the text line without pushing it up */
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+.compass[hidden] {
+  display: none;
+}
+.compass:hover {
+  transform: scale(1.06);
+}
+.compass:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.compass svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.dial {
+  fill: rgba(255, 255, 255, 0.6);
+  stroke: var(--line);
+}
+.needle {
+  transform: rotate(var(--compass, 0deg));
+  transform-origin: 24px 24px;
+}
+.north {
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-opacity: 0.7;
+  stroke-linejoin: round;
+}
+.south {
+  fill: white;
+  stroke: var(--ink);
+  stroke-opacity: 0.7;
+  stroke-linejoin: round;
+}
+.needle text {
+  font-size: 6.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+.hub {
+  fill: var(--ink);
 }
 @media (max-width: 1279px) {
   .corners {
@@ -65,7 +127,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hint::before,
-  .readout::before {
+  .readout::before,
+  .compass {
     transition: none;
+  }
+  .compass:hover {
+    transform: none;
   }
 }

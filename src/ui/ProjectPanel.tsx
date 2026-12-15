@@ -4,6 +4,7 @@ import { PROJECTS } from '@/content/projects'
 import type { ProjectCopy } from '@/content/projects'
 import { useUi } from '@/world/core/store'
 import PanelShell from './PanelShell'
+import Shots from './Shots'
 import styles from './ProjectPanel.module.css'
 
 /** Hook, facts, meta or the status pill: shared with the fallback list. */
@@ -43,6 +44,7 @@ export default function ProjectPanel() {
     <PanelShell
       active={p !== null}
       title={p?.title ?? ''}
+      media={p?.shots?.length ? <Shots key={target} shots={p.shots} title={p.title} /> : undefined}
       index={
         p && (
           <>

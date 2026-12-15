@@ -28,7 +28,7 @@
   z-index: 5;
   box-sizing: border-box;
   pointer-events: none;
-  font: 400 11px/1 var(--mono);
+  font: 400 11px/1 var(--sans);
   letter-spacing: 0.09em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -53,7 +53,7 @@
   top: 0;
   z-index: 2;
   pointer-events: none;
-  font: 400 11px/1 var(--mono);
+  font: 400 11px/1 var(--sans);
   letter-spacing: 0.09em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -116,7 +116,7 @@
   z-index: 6;
   margin: 0;
   padding: 4px 8px;
-  font: 400 11px/1 var(--mono);
+  font: 400 11px/1 var(--sans);
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--ink);

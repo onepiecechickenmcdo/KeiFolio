@@ -1,6 +1,7 @@
 'use client'
 
 import { useUi } from '@/world/core/store'
+import ContactPanel from './ContactPanel'
 import Corners from './Corners'
 import Fallback from './Fallback'
 import GirlPanel from './GirlPanel'
@@ -30,6 +31,7 @@ export default function Ui() {
           <ProjectPanel />
           <TechPanel />
           <GirlPanel />
+          <ContactPanel />
         </>
       )}
       <noscript>

@@ -17,8 +17,8 @@ export default function LeftPanel() {
     mo.observe(el, { attributes: true, attributeFilter: ['data-zoomed'] })
     return () => mo.disconnect()
   }, [])
-  // focus returns to the résumé button only when this button opened the summit panel
-  const button = useRef<HTMLAnchorElement>(null)
+  // focus returns to the About me button only when this button opened the summit panel
+  const button = useRef<HTMLButtonElement>(null)
   const fromButton = useRef(false)
   const opened = useRef(false)
   const section = useRef<HTMLElement>(null)
@@ -56,20 +56,19 @@ export default function LeftPanel() {
           <span>Krystelle</span> <span>Antonette</span> <span>M. Eledia</span>
         </h1>
         <p className={phone ? 'sr-only' : styles.about}>
-          Computer Science student at the Polytechnic University of the Philippines. I build the parts that have to get it right: rules engines, research agents, and the tests behind them. Currently working on a medical-AI project.
+          Third-year Computer Science student at the Polytechnic University of the Philippines. I like building backends: APIs, rules engines, and the tests that keep them right. Looking for a summer 2027 internship.
         </p>
-        <a
+        <button
           ref={button}
+          type="button"
           className={styles.button}
-          href="/Krystelle-Eledia-Resume.pdf"
-          download
           onClick={() => {
             fromButton.current = true
-            store.requestOpenFigure('girl') // the native download still runs
+            store.requestOpenFigure('girl')
           }}
         >
-          Download résumé
-        </a>
+          About me
+        </button>
       </div>
     </section>
   )

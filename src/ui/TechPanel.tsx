@@ -1,27 +1,10 @@
 'use client'
 
+import { TOOL_NAMES as NAMES } from '@/content/about'
 import { SHELL_TOOLS } from '@/content/shells'
 import { useUi } from '@/world/core/store'
 import PanelShell from './PanelShell'
 import styles from './ProjectPanel.module.css'
-
-/** Display names for the uppercase tags in shells.ts. */
-const NAMES: Record<string, string> = {
-  python: 'Python',
-  typescript: 'TypeScript',
-  dotnet: '.NET',
-  dart: 'Dart',
-  flutter: 'Flutter',
-  fastapi: 'FastAPI',
-  react: 'React',
-  nextjs: 'Next.js',
-  threejs: 'Three.js',
-  postgresql: 'PostgreSQL',
-  pytest: 'pytest',
-  git: 'Git',
-  githubactions: 'GitHub Actions',
-  blender: 'Blender',
-}
 
 export default function TechPanel() {
   const { shell } = useUi()
