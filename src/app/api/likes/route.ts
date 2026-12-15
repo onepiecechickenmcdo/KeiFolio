@@ -9,11 +9,21 @@ const COOKIE = 'island-liked'
 
 export const dynamic = 'force-dynamic'
 
-async function redis(cmd: string): Promise<number> {
-  const r = await fetch(`${URL_}/${cmd}/${KEY}`, { headers: { Authorization: `Bearer ${TOKEN}` }, cache: 'no-store' })
-  if (!r.ok) throw new Error(`redis ${cmd}: ${r.status}`)
+async function redis(...args: (string | number)[]): Promise<number> {
+  const r = await fetch(`${URL_}/${[args[0], KEY, ...args.slice(1)].join('/')}`, { headers: { Authorization: `Bearer ${TOKEN}` }, cache: 'no-store' })
+  if (!r.ok) throw new Error(`redis ${args[0]}: ${r.status}`)
   const { result } = (await r.json()) as { result: string | number | null }
-  return Math.max(0, Number(result ?? 0))
+  return Number(result ?? 0)
+}
+
+/** Counts a heart given (+1) or taken back (-1), never letting the total sink below what that step allows. */
+async function step(up: boolean): Promise<number> {
+  const n = await redis(up ? 'incr' : 'decr')
+  // a browser that liked before the store existed can take back a heart that was never counted; heal instead of going negative
+  const floor = up ? 1 : 0
+  if (n >= floor) return n
+  await redis('set', floor)
+  return floor
 }
 
 /** { count, liked }: count is null when no store is connected, so the button shows only the heart. */
@@ -21,7 +31,7 @@ export async function GET() {
   const liked = (await cookies()).has(COOKIE)
   if (!URL_ || !TOKEN) return Response.json({ count: null, liked })
   try {
-    return Response.json({ count: await redis('get'), liked })
+    return Response.json({ count: Math.max(0, await redis('get')), liked })
   } catch {
     return Response.json({ count: null, liked })
   }
@@ -38,7 +48,7 @@ export async function POST(request: Request) {
   if (!URL_ || !TOKEN) return Response.json({ count: null, liked: body.liked })
   try {
     const changed = body.liked !== had
-    const count = changed ? await redis(body.liked ? 'incr' : 'decr') : await redis('get')
+    const count = changed ? await step(body.liked) : Math.max(0, await redis('get'))
     return Response.json({ count, liked: body.liked })
   } catch {
     return Response.json({ count: null, liked: body.liked }, { status: 502 })
