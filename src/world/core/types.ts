@@ -67,7 +67,11 @@ export interface StructureHandle {
 }
 
 /** Same contract as StructureHandle, for the summit figure. */
-export type FigureHandle = Omit<StructureHandle, 'id'> & { id: FigureId }
+export type FigureHandle = Omit<StructureHandle, 'id'> & {
+  id: FigureId
+  /** clicked again while in close-up: the girl plays one of her reactions */
+  poke?(): void
+}
 
 export interface StructureModule {
   id: StructureId

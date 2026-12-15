@@ -4,7 +4,7 @@ import type { ShellId, StructureHandle } from '../core/types.ts'
 import { boxCorners, DEG, fitBox, lerpView, project } from './frame.ts'
 import type { Rect, V3, View } from './frame.ts'
 import { createOrbit } from './orbit.ts'
-import { INSPECT_LAYER, INSPECT_THIN } from './pipeline.ts'
+import { INSPECT_LAYER, INSPECT_THIN, MASK_LAYER } from './pipeline.ts'
 import { timeline } from './timeline.ts'
 import type { TimelineState } from './timeline.ts'
 
@@ -62,7 +62,7 @@ export function createInspect(d: InspectDeps) {
       if (on) {
         const mask = m.layers.mask
         if (!(mask & 3)) return
-        saved.set(m, mask)
+        saved.set(m, mask & ~(1 << MASK_LAYER)) // never bring the hover outline back on close: it would stay lit while another is hovered
         m.layers.mask = (mask & 1 ? 1 << INSPECT_LAYER : 0) | (mask & 2 ? 1 << INSPECT_THIN : 0)
       } else if (saved.has(m)) {
         m.layers.mask = saved.get(m)!

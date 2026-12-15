@@ -146,5 +146,18 @@ test('girl: manifest, budgets, bounds, hitbox, reduced motion still', () => {
   const live = buildGirl(stubCtx('solo'), site)
   live.setInspected(true, true)
   live.update(5, 0.016)
+  // a click in the close-up plays a reaction that moves her (same clock time, so only the reaction differs)
+  const pose = () => {
+    live.root.updateMatrixWorld(true)
+    const out: string[] = []
+    live.root.traverse((o) => out.push(o.matrixWorld.elements.map((x) => x.toFixed(3)).join()))
+    return out.join('|')
+  }
+  live.update(6, 0.5)
+  const calm = pose()
+  assert.ok(live.poke, 'the girl reacts to clicks')
+  live.poke!()
+  live.update(6, 0.5)
+  assert.notEqual(pose(), calm, 'a click plays a reaction')
   live.setInspected(false, true)
 })

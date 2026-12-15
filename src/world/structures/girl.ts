@@ -414,12 +414,6 @@ export function buildGirl(ctx: WorldCtx, site: Site): FigureHandle {
     id: 'girl' as never,
     update,
     setInspected: (on, instant) => {
-      if (on && insp.to === 0) {
-        // a different reaction from last time, picked at random
-        const pick = MOODS.filter((m) => m !== last)
-        last = mood = pick[Math.floor(Math.random() * pick.length)]
-        rt = 0
-      }
       if (!on) mood = null
       insp.set(on, instant === true || still)
       act(lastT || 0, insp.e)
@@ -427,5 +421,13 @@ export function buildGirl(ctx: WorldCtx, site: Site): FigureHandle {
     inspectView: { yaw: 0.4, pitch: 0.18 },
     extra,
   })
-  return h as unknown as FigureHandle
+  /** a click on her in the close-up: a different reaction from last time, picked at random */
+  const poke = () => {
+    if (insp.to !== 1) return
+    const pick = MOODS.filter((m) => m !== last)
+    last = mood = pick[Math.floor(Math.random() * pick.length)]
+    rt = 0
+    act(lastT || 0, insp.e)
+  }
+  return Object.assign(h, { poke }) as unknown as FigureHandle
 }
