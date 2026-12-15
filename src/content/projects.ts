@@ -13,6 +13,8 @@ export interface ProjectCopy {
   hook?: string
   facts?: string[]
   role?: string
+  /** how many people built it, e.g. 'Team of 5' */
+  team?: string
   type?: string
   stack?: string
   status?: 'in progress'
@@ -59,6 +61,7 @@ export const PROJECTS: Record<StructureId, ProjectCopy> = {
       'xUnit tests cover 12 registration scenarios, plus rule exclusions, location filters and ordering.',
     ],
     role: 'Rules engine and tests',
+    team: 'Team of 5',
     shots: [
       { src: '/projects/stall/1-home.jpg', alt: 'AsikaGo home page: Register your business. Skip the runaround.' },
       { src: '/projects/stall/2-sign-in.jpg', alt: 'AsikaGo sign-in page with the five steps from Point A to a registered business.' },
@@ -79,7 +82,8 @@ export const PROJECTS: Record<StructureId, ProjectCopy> = {
       'Runs extra searches and keeps unresolved claims apart.',
       'Tests cover agent behaviour, model escalation, unsupported claims, rate limits, timeouts and HTTP failures.',
     ],
-    role: 'Agents and tests, team of 3',
+    role: 'Agents and tests',
+    team: 'Team of 3',
     type: 'Hackathon',
     stack: 'Python · Tavily · Bifrost',
     shots: [
