@@ -70,7 +70,6 @@ function Story() {
 function OpenBadge() {
   return (
     <p className={styles.open}>
-      <span className={styles.openDot} aria-hidden="true" />
       Open to internships · April to June 2027
     </p>
   )

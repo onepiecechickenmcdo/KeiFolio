@@ -3,8 +3,11 @@
 import type React from 'react'
 import { toolFor } from '@/content/about'
 import { PROJECTS } from '@/content/projects'
+import { ORDER } from '@/content/structures'
+import type { StructureId } from '@/world/core/types'
 import type { ProjectCopy } from '@/content/projects'
-import { useUi } from '@/world/core/store'
+import { useEffect, useRef } from 'react'
+import { store, useUi } from '@/world/core/store'
 import Icon from './Icon'
 import PanelShell from './PanelShell'
 import Shots from './Shots'
@@ -68,13 +71,27 @@ export function ProjectBody({ p }: { p: ProjectCopy }) {
 }
 
 export default function ProjectPanel() {
-  const { target } = useUi()
+  const { target, phase } = useUi()
   const p = target ? PROJECTS[target] : null
+  // a sideways swipe closes this project and, once the island is back, opens its neighbour
+  const next = useRef<StructureId | null>(null)
+  useEffect(() => {
+    if (phase !== 'idle' || !next.current) return
+    const id = next.current
+    next.current = null
+    store.requestOpen(id)
+  }, [phase])
+  const swipe = (dir: 1 | -1) => {
+    if (!target) return
+    next.current = ORDER[(ORDER.indexOf(target) + dir + ORDER.length) % ORDER.length]
+    store.requestClose()
+  }
   return (
     <PanelShell
       active={p !== null}
       title={p?.title ?? ''}
       tone={target ?? undefined}
+      onSwipe={swipe}
       media={p?.shots?.length ? <Shots key={target} shots={p.shots} title={p.title} /> : undefined}
       index={
         p && (

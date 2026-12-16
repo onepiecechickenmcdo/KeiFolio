@@ -1,5 +1,6 @@
 'use client'
 
+import type React from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { GIRL_INFO, ORDER, SCENE_ARIA, SHELL_GROUP_ARIA, STRUCTURE_INFO } from '@/content/structures'
@@ -11,13 +12,14 @@ import type { TargetId } from '@/world/core/types'
 import styles from './StructureMirror.module.css'
 
 const EDGE = 12 // tag stays this far inside the viewport
+const NUDGE_MS = 9000 // idle time before the project tags pulse
 const GAP = 12 // tag sits this far above the shell
 
 const noop = () => () => {}
 
 /** Keyboard and screen-reader mirror of the 3D scene: transparent buttons over each projected structure. */
 export default function StructureMirror() {
-  const { solo, failed, phase, hover } = useUi()
+  const { solo, failed, phase, hover, layout } = useUi()
   const boxes = useRef(new Map<string, HTMLElement>())
   const tagRef = useRef<HTMLDivElement>(null)
   const pTags = useRef(new Map<string, HTMLElement>())
@@ -89,6 +91,25 @@ export default function StructureMirror() {
       bus.listeners.delete(place)
     }
   }, [place, solo, failed, host])
+
+  // After a while with no touch, click or key on the island, the project tags pulse one after another as a hint
+  const [nudge, setNudge] = useState(false)
+  useEffect(() => {
+    if (phase !== 'idle') return
+    let t = setTimeout(() => setNudge(true), NUDGE_MS)
+    const poke = () => {
+      setNudge(false)
+      clearTimeout(t)
+      t = setTimeout(() => setNudge(true), NUDGE_MS)
+    }
+    const evs = ['pointerdown', 'keydown', 'wheel'] as const
+    evs.forEach((e) => window.addEventListener(e, poke, { passive: true }))
+    return () => {
+      clearTimeout(t)
+      setNudge(false)
+      evs.forEach((e) => window.removeEventListener(e, poke))
+    }
+  }, [phase])
 
   // Focus comes back to a building's button after its panel closes; once the mouse moves, let it go so only the
   // building under the pointer is lit, not that one too.
@@ -187,7 +208,7 @@ export default function StructureMirror() {
           })}
         </div>
       </nav>
-      {ORDER.map((id) => (
+      {ORDER.map((id, i) => (
         <div
           key={id}
           ref={(el) => {
@@ -196,6 +217,8 @@ export default function StructureMirror() {
           }}
           className={styles.ptag}
           data-show={phase === 'idle' ? 'true' : 'false'}
+          data-nudge={nudge ? 'true' : undefined}
+          style={{ '--i': i } as React.CSSProperties}
           aria-hidden="true"
         >
           <span className={styles.bob}>
@@ -214,7 +237,7 @@ export default function StructureMirror() {
       >
         <span className={styles.bob}>SAY HELLO</span>
       </div>
-      {phase === 'open' && (
+      {phase === 'open' && layout !== 'phone' && (
         <button type="button" className={styles.reset} onClick={() => window.dispatchEvent(new Event('island:reset-view'))}>
           Reset view <kbd>R</kbd>
         </button>

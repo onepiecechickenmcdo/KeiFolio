@@ -258,6 +258,38 @@
 .corners[data-layout='phone'] {
   --inset: 16px;
 }
+.resetIsland {
+  position: absolute;
+  right: var(--inset);
+  bottom: calc(var(--inset) - 6px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink);
+  pointer-events: auto;
+}
+.resetIsland svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.resetIsland:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 @media (max-width: 599px) {
   .readout {
     display: none;

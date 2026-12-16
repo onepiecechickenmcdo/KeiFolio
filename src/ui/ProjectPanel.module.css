@@ -29,16 +29,43 @@
   left: 0;
   right: 0;
   bottom: 0;
-  max-height: 58vh;
-  background: var(--ground);
-  backdrop-filter: none;
+  max-height: 46vh; /* small panels; keep in step with PANEL.phone in layout.ts */
   border-width: 1px 0 0;
   padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+  touch-action: none; /* every drag moves the sheet (see PanelShell) */
+  overflow-y: hidden;
+  /* the sheet follows the finger (--dx, --dy) and slides to its rest spot (--base) when let go */
+  --base: 0px;
+  transform: translate(var(--dx, 0px), calc(var(--base) + var(--dy, 0px)));
+  transition: transform 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* project and About me sheets: 88vh tall, resting low ('peek', 46vh showing) until swiped up */
+.panel[data-layout='phone'][data-sheet] {
+  height: 88vh;
+  max-height: none;
+}
+.panel[data-layout='phone'][data-sheet='peek'] {
+  --base: 42vh;
+}
+.panel[data-layout='phone'][data-sheet='full'] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
   touch-action: pan-y;
 }
-.panel[data-layout='phone'] .top,
-.panel[data-layout='phone'] .title {
-  touch-action: none; /* drag zone for the swipe-down close; the facts below scroll */
+.panel[data-layout='phone'][data-sheet='full'] [data-sheet-head] {
+  touch-action: none;
+}
+.panel[data-layout='phone'][data-drag] {
+  transition: none;
+}
+.swipeHint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--label);
+}
+.swipeHint[data-show='false'] {
+  display: none;
 }
 .in {
   animation: in-desk 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -78,6 +105,9 @@
   .out {
     animation: none;
   }
+  .panel[data-layout='phone'] {
+    transition: none;
+  }
   .back {
     transition: none;
   }
@@ -89,13 +119,29 @@
 .panel[data-layout='phone'] .grabber {
   display: block;
   position: absolute;
-  top: 8px;
+  top: 7px;
   left: 50%;
+  width: 72px;
+  height: 22px;
+  margin-left: -36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.panel[data-layout='phone'] .grabber::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 18px;
   width: 36px;
   height: 4px;
-  margin-left: -18px;
   border-radius: 999px;
   background: var(--line);
+}
+.grabber:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 .top {
   display: flex;
@@ -557,7 +603,7 @@
   align-items: center;
   gap: 8px;
   margin: 14px 0 0;
-  padding: 7px 11px 7px 9px;
+  padding: 7px 12px;
   border: 1px solid var(--open-line);
   border-radius: 999px;
   background: var(--open-bg);
@@ -565,35 +611,4 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
-}
-.openDot {
-  position: relative;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--open-dot);
-}
-.openDot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: var(--open-dot);
-  animation: ping 2s ease-out infinite;
-}
-@keyframes ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.7;
-  }
-  80%,
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .openDot::after {
-    animation: none;
-  }
 }
