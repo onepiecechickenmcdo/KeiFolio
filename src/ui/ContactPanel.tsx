@@ -10,7 +10,7 @@ export default function ContactPanel() {
   const { figure } = useUi()
   return (
     <PanelShell active={figure === 'bottle'} title="Say hello" index="07 · CONTACT" small>
-      <p className={styles.hook}>Open to internships for summer 2027. Leave a message and I will write back.</p>
+      <p className={styles.hook}>Open to internships. Leave a message and I will write back.</p>
       <Links />
     </PanelShell>
   )
