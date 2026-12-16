@@ -1044,7 +1044,7 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
       e.preventDefault()
       requestRender()
     } else if (!inspect.active && store.get().phase === 'idle' && !solo && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      // world keys: arrows and WASD pan; Q/E turn; PageUp/PageDown tilt
+      // world keys: arrows and WASD pan; Q/E turn; PageUp/PageDown tilt; + / - zoom; R resets
       const t = e.target as HTMLElement | null
       if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return
       const P = 90
@@ -1056,6 +1056,10 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
       else if (k === 'e') orbit.kick(-turn, 0, reduced)
       else if (k === 'PageUp') orbit.kick(0, 6, reduced)
       else if (k === 'PageDown') orbit.kick(0, -6, reduced)
+      else if (k === '+' || k === '=' || k === '-' || k === '_') {
+        const v = baseWorld().v
+        zoomWorld(k === '+' || k === '=' ? 1.15 : 1 / 1.15, v.cx, v.cy)
+      } else if (k === 'r') orbit.reset()
       else return
       e.preventDefault()
       lastSig = ''
