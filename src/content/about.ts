@@ -4,8 +4,8 @@ import { SHELL_TOOLS } from './shells.ts'
 export const ABOUT = {
   tagline: 'Software that thinks, built and tested to think right.',
   who: 'Third-year Computer Science student at the Polytechnic University of the Philippines. I have built a C# rules engine with xUnit tests for AsikaGo, tested Python research agents for Assay Research, and Python services with FastAPI.',
-  now: 'Building a medical-AI project, and learning how to put AI features on top of a solid backend.',
-  lookingFor: 'An internship, as soon as I can get one. I can work on any part of a project, though backend and full-stack are what I enjoy most, and I would love an AI or ML internship.',
+  now: 'Building a medical-AI project and learning to build AI features on a reliable backend.',
+  lookingFor: 'An internship, starting as early as possible. I can contribute to any part of a project; my main interests are backend and full-stack development, and I am especially interested in AI and ML roles.',
 } as const
 
 /** Contact links, shown in the About me panel and in the bottle on the beach. */
@@ -13,8 +13,8 @@ export const ABOUT = {
 export const EMPHASIS = {
   who: ['C# rules engine', 'tested Python research agents', 'Python services'],
   now: ['medical-AI project'],
-  lookingFor: ['An internship, as soon as I can get one', 'backend', 'full-stack', 'AI', 'ML'],
-  mark: 'An internship, as soon as I can get one',
+  lookingFor: ['An internship, starting as early as possible', 'backend', 'full-stack', 'AI', 'ML'],
+  mark: 'An internship, starting as early as possible',
 } as const
 
 export const CONTACT: readonly { label: string; href: string }[] = [
