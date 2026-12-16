@@ -2,7 +2,7 @@ import { SHELL_TOOLS } from './shells.ts'
 
 /** The About me copy, split across the two panels around the summit figure. */
 export const ABOUT = {
-  tagline: 'I build the parts that have to be right: the rules, the data, and the tests behind them.',
+  tagline: 'I build software that thinks, and the tests that make sure it thinks right.',
   who: 'Third-year Computer Science student at the Polytechnic University of the Philippines. I have built a C# rules engine with xUnit tests for AsikaGo, tested Python research agents for Assay Research, and Python services with FastAPI.',
   now: 'Building a medical-AI project, and learning how to put AI features on top of a solid backend.',
   lookingFor: 'An internship, as soon as I can get one. I can work on any part of a project, though backend and full-stack are what I enjoy most, and I would love an AI or ML internship.',
