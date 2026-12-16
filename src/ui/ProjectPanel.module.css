@@ -598,17 +598,23 @@
   background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent) 30%, transparent) 58%);
   padding: 0 1px;
 }
+/* a rubber stamp: double red border, slightly tilted, ink a little uneven */
 .open {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 14px 0 0;
-  padding: 7px 12px;
-  border: 1px solid var(--open-line);
-  border-radius: 999px;
-  background: var(--open-bg);
-  color: var(--open);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1;
+  display: inline-block;
+  margin: 16px 0 4px 4px;
+  padding: 7px 12px 6px;
+  border: 2.5px solid var(--stamp);
+  outline: 1px solid var(--stamp);
+  outline-offset: 2px;
+  border-radius: 3px;
+  color: var(--stamp);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  opacity: 0.9;
+  -webkit-mask: repeating-radial-gradient(circle at 30% 40%, black 0 2px, rgb(0 0 0 / 0.82) 2px 3px);
+  mask: repeating-radial-gradient(circle at 30% 40%, black 0 2px, rgb(0 0 0 / 0.82) 2px 3px);
 }

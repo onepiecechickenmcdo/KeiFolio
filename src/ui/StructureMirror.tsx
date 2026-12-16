@@ -27,6 +27,18 @@ export default function StructureMirror() {
   const host = useSyncExternalStore(noop, () => document.body, () => null)
   const [rove, setRove] = useState(0)
   const [tagLabel, setTagLabel] = useState('')
+  const [turned, setTurned] = useState(false)
+  // phone close-up: show the round reset only after the model has been turned or pinched
+  useEffect(() => {
+    if (phase !== 'open' || layout !== 'phone') return
+    const canvas = document.querySelector('canvas')
+    const on = () => setTurned(true)
+    canvas?.addEventListener('touchmove', on, { passive: true })
+    return () => {
+      canvas?.removeEventListener('touchmove', on)
+      setTurned(false)
+    }
+  }, [phase, layout])
   const hoverRef = useRef<string | null>(null)
 
   const place = useCallback(() => {
@@ -240,6 +252,21 @@ export default function StructureMirror() {
       {phase === 'open' && layout !== 'phone' && (
         <button type="button" className={styles.reset} onClick={() => window.dispatchEvent(new Event('island:reset-view'))}>
           Reset view <kbd>R</kbd>
+        </button>
+      )}
+      {phase === 'open' && layout === 'phone' && turned && (
+        <button
+          type="button"
+          className={styles.resetRound}
+          aria-label="Reset view"
+          onClick={() => {
+            window.dispatchEvent(new Event('island:reset-view'))
+            setTurned(false)
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4.5H9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
       )}
       <div ref={tagRef} className={styles.tag} data-show={shellId ? 'true' : 'false'} aria-hidden="true">
