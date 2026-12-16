@@ -57,7 +57,7 @@ export default function LeftPanel() {
           <span>Krystelle</span> <span>Antonette</span> <span>M. Eledia</span>
         </h1>
         <p className={phone ? 'sr-only' : styles.about}>
-          Third-year Computer Science student at the Polytechnic University of the Philippines. I like building backends: APIs, rules engines, and the tests that keep them right. Looking for a summer 2027 internship.
+          Third-year Computer Science student at the Polytechnic University of the Philippines. I like building backends: APIs, rules engines, and the tests that keep them right. Open to internships.
         </p>
         <button
           ref={button}

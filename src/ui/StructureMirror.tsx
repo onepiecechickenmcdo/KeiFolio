@@ -1,5 +1,6 @@
 'use client'
 
+import type React from 'react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { GIRL_INFO, ORDER, SCENE_ARIA, SHELL_GROUP_ARIA, STRUCTURE_INFO } from '@/content/structures'
@@ -11,13 +12,14 @@ import type { TargetId } from '@/world/core/types'
 import styles from './StructureMirror.module.css'
 
 const EDGE = 12 // tag stays this far inside the viewport
+const NUDGE_MS = 9000 // idle time before the project tags pulse
 const GAP = 12 // tag sits this far above the shell
 
 const noop = () => () => {}
 
 /** Keyboard and screen-reader mirror of the 3D scene: transparent buttons over each projected structure. */
 export default function StructureMirror() {
-  const { solo, failed, phase, hover } = useUi()
+  const { solo, failed, phase, hover, layout } = useUi()
   const boxes = useRef(new Map<string, HTMLElement>())
   const tagRef = useRef<HTMLDivElement>(null)
   const pTags = useRef(new Map<string, HTMLElement>())
@@ -25,6 +27,18 @@ export default function StructureMirror() {
   const host = useSyncExternalStore(noop, () => document.body, () => null)
   const [rove, setRove] = useState(0)
   const [tagLabel, setTagLabel] = useState('')
+  const [turned, setTurned] = useState(false)
+  // phone close-up: show the round reset only after the model has been turned or pinched
+  useEffect(() => {
+    if (phase !== 'open' || layout !== 'phone') return
+    const canvas = document.querySelector('canvas')
+    const on = () => setTurned(true)
+    canvas?.addEventListener('touchmove', on, { passive: true })
+    return () => {
+      canvas?.removeEventListener('touchmove', on)
+      setTurned(false)
+    }
+  }, [phase, layout])
   const hoverRef = useRef<string | null>(null)
 
   const place = useCallback(() => {
@@ -89,6 +103,25 @@ export default function StructureMirror() {
       bus.listeners.delete(place)
     }
   }, [place, solo, failed, host])
+
+  // After a while with no touch, click or key on the island, the project tags pulse one after another as a hint
+  const [nudge, setNudge] = useState(false)
+  useEffect(() => {
+    if (phase !== 'idle') return
+    let t = setTimeout(() => setNudge(true), NUDGE_MS)
+    const poke = () => {
+      setNudge(false)
+      clearTimeout(t)
+      t = setTimeout(() => setNudge(true), NUDGE_MS)
+    }
+    const evs = ['pointerdown', 'keydown', 'wheel'] as const
+    evs.forEach((e) => window.addEventListener(e, poke, { passive: true }))
+    return () => {
+      clearTimeout(t)
+      setNudge(false)
+      evs.forEach((e) => window.removeEventListener(e, poke))
+    }
+  }, [phase])
 
   // Focus comes back to a building's button after its panel closes; once the mouse moves, let it go so only the
   // building under the pointer is lit, not that one too.
@@ -187,7 +220,7 @@ export default function StructureMirror() {
           })}
         </div>
       </nav>
-      {ORDER.map((id) => (
+      {ORDER.map((id, i) => (
         <div
           key={id}
           ref={(el) => {
@@ -196,6 +229,8 @@ export default function StructureMirror() {
           }}
           className={styles.ptag}
           data-show={phase === 'idle' ? 'true' : 'false'}
+          data-nudge={nudge ? 'true' : undefined}
+          style={{ '--i': i } as React.CSSProperties}
           aria-hidden="true"
         >
           <span className={styles.bob}>
@@ -214,9 +249,24 @@ export default function StructureMirror() {
       >
         <span className={styles.bob}>SAY HELLO</span>
       </div>
-      {phase === 'open' && (
+      {phase === 'open' && layout !== 'phone' && (
         <button type="button" className={styles.reset} onClick={() => window.dispatchEvent(new Event('island:reset-view'))}>
           Reset view <kbd>R</kbd>
+        </button>
+      )}
+      {phase === 'open' && layout === 'phone' && turned && (
+        <button
+          type="button"
+          className={styles.resetRound}
+          aria-label="Reset view"
+          onClick={() => {
+            window.dispatchEvent(new Event('island:reset-view'))
+            setTurned(false)
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4.5H9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
       )}
       <div ref={tagRef} className={styles.tag} data-show={shellId ? 'true' : 'false'} aria-hidden="true">

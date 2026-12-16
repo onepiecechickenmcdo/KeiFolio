@@ -25,7 +25,7 @@ export const STRIP_H = 64
 
 export const PANEL = {
   desk: { right: 32, top: 96, width: 380, maxHeight: 'calc(100vh - 168px)', bottomReserve: 168 },
-  phone: { maxHeightVh: 58, maxHeight: '58vh' },
+  phone: { maxHeightVh: 46, maxHeight: '46vh' }, // the sheet's resting ('peek') height; ProjectPanel.module.css matches it
 } as const
 
 /** Free area (px) a structure is fitted into while inspected. C contains the projected bounds, height capped at 0.48 h. */
@@ -36,7 +36,7 @@ export function inspectBox(w: number, h: number, layout: Layout): Box {
     const y = 96
     return { x, y, w: w - 436 - x, h: h - 72 - y }
   }
-  return { x: 16, y: 76, w: w - 32, h: 0.42 * h - 76 }
+  return { x: 16, y: 76, w: w - 32, h: (1 - PANEL.phone.maxHeightVh / 100) * h - 76 - 8 }
 }
 
 /** Rects the inspect box must avoid. */

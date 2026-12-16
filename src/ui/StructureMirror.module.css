@@ -133,6 +133,32 @@
   }
 }
 
+/* phone close-up: round reset in the model's top-right corner */
+.resetRound {
+  position: fixed;
+  top: calc(84px + env(safe-area-inset-top));
+  right: 24px;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--ink-soft);
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  cursor: pointer;
+  animation: pop 200ms ease-out;
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .resetRound { animation: none; }
+}
+.resetRound:focus-visible,
 .reset:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
@@ -143,4 +169,28 @@
   font: inherit;
   border: 1px solid var(--ink-soft);
   padding: 0 3px;
+}
+
+/* idle hint: the project tags pulse one after another (see NUDGE_MS) */
+.ptag[data-show='true'][data-nudge='true'] .bob {
+  animation: nudge 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+@keyframes nudge {
+  0%,
+  30%,
+  100% {
+    transform: none;
+    box-shadow: none;
+  }
+  12% {
+    transform: translateY(-4px) scale(1.08);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptag[data-show='true'][data-nudge='true'] .bob {
+    animation: none;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
 }

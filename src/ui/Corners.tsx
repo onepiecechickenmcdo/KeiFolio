@@ -162,15 +162,34 @@ export default function Corners() {
     : hovered
       ? `${hovered.label} · ${verb} TO LOOK CLOSER`
       : touch
-        ? `DRAG TO TURN · ${verb} A BUILDING`
+        ? 'TAP A BUILDING TO SEE ITS PROJECT · DRAG TO TURN · PINCH TO ZOOM'
         : `DRAG TO TURN · WASD TO MOVE · ${verb} A BUILDING`
 
   return (
     <div className={styles.corners} data-layout={layout}>
       {touch || layout === 'phone' ? (
-        <p className={styles.hint} hidden={layout === 'phone' && inspecting}>
-          {hint}
-        </p>
+        <>
+          <p className={styles.hint} hidden={layout === 'phone' && inspecting}>
+            {touch && !inspecting && !hovered ? (
+              <>
+                TAP A BUILDING TO SEE ITS PROJECT
+                <br />
+                DRAG TO TURN · PINCH TO ZOOM
+              </>
+            ) : (
+              hint
+            )}
+          </p>
+          {layout === 'phone' && !inspecting && (
+            // the compass does this on wider screens; phones have no room for it
+            <button type="button" className={styles.resetIsland} onClick={() => window.dispatchEvent(new Event('island:reset-world'))}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" />
+              </svg>
+              Reset
+            </button>
+          )}
+        </>
       ) : (
         <div className={styles.hintDesk}>
           {/* the hovered building's name rides above the keys */}

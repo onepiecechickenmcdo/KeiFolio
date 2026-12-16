@@ -434,7 +434,8 @@ export function createWorld(canvas: HTMLCanvasElement): WorldApi {
             }
             return
           }
-          window.setTimeout(() => document.querySelector<HTMLElement>(`[data-mirror="${id}"]`)?.focus({ preventScroll: true }), 0)
+          // keyboard users land back on the building; on touch screens that would leave it boxed and named in the hint
+          if (!window.matchMedia('(hover: none)').matches) window.setTimeout(() => document.querySelector<HTMLElement>(`[data-mirror="${id}"]`)?.focus({ preventScroll: true }), 0)
         },
       })
 
